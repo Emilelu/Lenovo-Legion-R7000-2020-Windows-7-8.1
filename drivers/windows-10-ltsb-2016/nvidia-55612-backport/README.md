@@ -27,3 +27,5 @@
 - **`nvltig.inf` 分 `...14393` 与 `...17098` 两节；1F99.3A43 只在 `...17098` 节（Section317）→ 1607 不能直接匹配**，需改节或加行；详见 `patches/windows-10/nvidia-537.58-dch-plan-b.md`。
 
 - **lightdev0 zip 不含 nvltig.inf**（缺 8 个 Display INF）→ 不能直接用于 GTX 1650 Laptop；已按同配方（17098→14393 + 清空 AddSoftware）自打 `nvltig.inf`（8,725,023 B / `d2dd7b9a…`，未安装）。
+
+- 回退包已备在 VHDX：`C:\NVIDIA\537.58-1607\`（537.58 DCH 全量 + 自打 `nvltig.inf` `d2dd7b9a…`；原版备份 `nvltig.inf.orig`）；556.12 失败时运行该目录 `setup.exe`。

@@ -125,3 +125,11 @@
 ## 2026-12-23 19:3x — 537.58 DCH 导入闭包核对（VHDX 只读挂载）
 
 - 537.58 `nvlddmkm.sys`（59,190,392 B / `19dbe8ed…eb5f2`）导入 HAL.dll 4 / ntoskrnl.exe 315 / NETIO.SYS 4 / ksecdd.sys 1，不导入 dxgkrnl.sys；对 1607 导出（ntoskrnl 2,738 / HAL 90 / NETIO 504 / ksecdd 104）**0 缺失**。→ 导入层不阻塞；仍待真机验证。
+
+
+## 2026-12-23 19:4x — 537.58 回退包已放进 VHDX（`C:\NVIDIA\537.58-1607\`）
+
+- 把 `Downloads\Prepared\NVIDIA-537.58-DCH-full` 全量复制进 VHDX（1,415 文件 / 2,723,565,752 B），并把自打 `nvltig.inf`（`d2dd7b9a…`）换入 `Display.Driver\`，原文件保留为 `nvltig.inf.orig`（`426f9115…`）。
+- 目录内附 `README-537.58-1607.txt`（说明：已打补丁、testsigning 已开、运行 setup.exe、出现"无法验证发布者"选仍安装）。
+- 前置状态不变：当前仍以 556.12 回移植为待测主方案；若 556.12 重启后仍失败，可直接在 Win10 里运行 `C:\NVIDIA\537.58-1607\setup.exe`。
+- VHDX 剩余空间 5.55 GB（总 21.34 GB）；已 detach。
