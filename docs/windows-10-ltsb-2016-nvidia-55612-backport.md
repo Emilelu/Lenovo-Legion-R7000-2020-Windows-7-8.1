@@ -65,3 +65,8 @@
 - GitHub `lightdev0/NVIDIA-DCH-Win10-v1607`：DCH 驱动**只改 INF**（去掉 build 限定）即可在 1607–1709 安装，作者在 GTX 970 + Windows 10 Enterprise LTSB 2016 实测通过；最后可用版本 537.58（2023-10-10）。说明 1607 原生支持 DCH 驱动模型，556.12 需要的 3 处内核补丁是 537.58 之后新增检查的产物。
 - 该做法安装时可能提示「Windows can't verify the publisher…」→ 选「Install this driver software anyway」，或临时开 testsigning，装完关闭。
 - **Plan B**：若 556.12 在 1607 上重启后仍不接管显示，改试 537.58 DCH（仅改 INF 的 build 段即可安装）；537.58 覆盖 GTX 16 系。
+
+## 重启后自动验收（2026-12-23 16:4x）
+
+- 已把 `scripts/verify-after-reboot/verify-win10-gpu.ps1` 复制到 `C:\NVIDIA\verify-win10-gpu.ps1`。
+- 已在 `SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce` 追加 `NVIDIAVerify` = `powershell -NoProfile -ExecutionPolicy Bypass -File "C:\NVIDIA\verify-win10-gpu.ps1"`（与已有 `InstallNVCPL` 并列）→ 登录后自动生成 `C:\Users\<用户>\verify-win10-gpu.txt`。

@@ -42,3 +42,8 @@
   - `ControlSet001/002\Services\ibtusb`：`ImagePath` → `System32\drivers\ibtusb.sys`，Start=3，Group=PNP Filter。
   - 证书链：向 `SOFTWARE\Microsoft\SystemCertificates\Root` 导入 USERTrust RSA Root（2B8F1B57…）；`CA` 导入 Sectigo RSA Code Signing CA（94C95DA1…）与 Sectigo RSA Time Stamping CA（02D65B95…）。
 - 驱动全量导入扫描（318 个 .sys）：0 处缺口（Confirmed）。
+
+### 重启后自动验收（2026-12-23 16:4x）
+
+- 已把 `scripts/verify-after-reboot/verify-win7-wifi-bt.ps1` 复制到 `H:\Windows\Temp\`。
+- 已在 H: `SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce` 写入 `VerifyWiFiBT` = `powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Windows\Temp\verify-win7-wifi-bt.ps1"` → 登录后自动生成 `C:\Users\Administrator\verify-win7.txt`。

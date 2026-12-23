@@ -66,3 +66,8 @@
 
 - `Wdf01000.sys` 830,024（1.31.19041.1151）、`WdfLdr.sys` 61,512（1.31.19041.1151）、`WppRecorder.sys` 46,152（10.0.19041.1）、`SleepStudyHelper.sys` 40,520（10.0.19041.1），均落盘 `G:\Windows\System32\drivers\`。
 - 备份：`G:\WDF-Backup-20261223\`（旧 Wdf01000 1.13 / WdfLdr）。
+
+### 重启后自动验收（2026-12-23 16:4x）
+
+- 已把 `scripts/verify-after-reboot/verify-win81-netbt.ps1` 复制到 `G:\Windows\Temp\`。
+- 已在 G: `SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce` 写入 `VerifyNetBT` = `powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Windows\Temp\verify-win81-netbt.ps1"` → 登录后自动生成 `C:\Users\Administrator\verify-win81.txt`。
