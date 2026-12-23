@@ -43,4 +43,14 @@ try {
   }
 } catch { W ('  ERR ' + $_.Exception.Message) }
 
+W '--- GPU (E-W81-OPT snapshot)'
+try {
+  Get-WmiObject Win32_VideoController | ForEach-Object { W ('  ' + $_.Name + ' | status=' + $_.Status + ' | err=' + $_.ConfigManagerErrorCode + ' | driver=' + $_.DriverVersion + ' | ' + $_.PNPDeviceID) }
+} catch { W ('  ERR ' + $_.Exception.Message) }
+try { $v = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000' -ErrorAction Stop; W ('  class0000: InfSection=' + $v.InfSection + ' EnableMsHybrid=' + $v.EnableMsHybrid + ' DriverVersion=' + $v.DriverVersion + ' AdapterString=' + $v.'HardwareInformation.AdapterString') } catch { W ('  ERR class0000 ' + $_.Exception.Message) }
+foreach($n in @('nvlddmkm','nvpciflt')) { $sv=Get-Service -Name $n -ErrorAction SilentlyContinue; if($sv){ W ('  svc '+$n+' status='+$sv.Status) } else { W ('  svc '+$n+' (no service)') } }
+try { $v=Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Enum\PCI\VEN_1022&DEV_1633&SUBSYS_382B17AA&REV_00\3&2411e6fe&0&09' -ErrorAction Stop; W ('  bridge UpperFilters=' + ($v.UpperFilters -join ',')) } catch { W ('  ERR bridge ' + $_.Exception.Message) }
+try { Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue; $scr=[System.Windows.Forms.Screen]::AllScreens; W ('  screens=' + $scr.Count); $scr | ForEach-Object { W ('    ' + $_.DeviceName + ' ' + $_.Bounds.Width + 'x' + $_.Bounds.Height + ' primary=' + $_.Primary) } } catch { W ('  screen enum ERR ' + $_.Exception.Message) }
+try { Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Configuration' -ErrorAction SilentlyContinue | Select-Object -First 10 | ForEach-Object { W ('    cfg ' + $_.PSChildName) } } catch {}
+
 W ('=== saved to ' + $out)
