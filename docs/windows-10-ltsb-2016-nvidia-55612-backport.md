@@ -31,3 +31,16 @@
 3. 是否装了 AMD iGPU 驱动（Win10 1607 的 Renoir 支持？）。
 4. NVIDIA 556.12 是否真的绑定（设备状态/Code）。
 5. 是否需要 NVIDIA Control Panel（DCH AppX 的 nvcplui.exe）。
+
+
+## 实盘检查（2026-12-23 14:0x，VHDX 只读挂载）
+
+- 包位置：`G:\NVIDIA_556.12_Backport_Win10_1507-1709`（含已 test-signed 的 nvlddmkm.sys d96802d7…36fd）；Code52 修复包：`G:\Code52-Fix`。
+- Win10 VHDX 内：显示类 `{4d36e968...}\0000` = `oem40.inf` / NVIDIA GeForce GTX 1650 / **32.0.15.5612**（对应 `nvlti.inf_amd64_f19e518817d43ac1`）；`HardwareInformation.AdapterString` = **Microsoft Basic Display Adapter**，`HardwareInformation.MemorySize`=0，`Acceleration.Level`=0。
+- `nvlddmkm.sys`（System32\drivers 与 DriverStore 的 nvlti 目录）都是 **60,672,944 B，SHA-256 d96802d7…36fd**（test-signed 版）。
+- 证书：`NV556BackportTestRoot.cer`（thumbprint 4EA99C9A…）与 `NV556BackportTestSigner.cer`（556C450D…）已在 `SOFTWARE\Microsoft\SystemCertificates\Root` 与 `TrustedPublisher`。
+- `nvlddmkm` 服务 ImagePath `\SystemRoot\system32\DRIVERS\nvlddmkm.sys`，Start=3。
+- BCD（Windows 10 条目）`testsigning Yes`。
+- **关键时间线**：最后一次启动 13:39:25；System 最后日志 13:46:03；`S:\EFI\Microsoft\Boot\BCD` 最后写入 **13:46:10** → 用户是在这次启动之后才开 testsigning（运行 Code52 修复）；所以 13:39 那次启动时测试签名尚未生效 → 下一次重启 Win10 才应生效。
+- 设备枚举：无 `VEN_1002&DEV_1636`（未枚举 iGPU，疑似 BIOS 为 Discrete）；`10DE:1F99` 设备绑定 oem40，PnP 无 ProblemCode（Properties 中无 2）。
+- 建议：重启 Win10 再看显示高级设置；若仍 Basic，则查 `nvlddmkm` 是否加载 / 事件日志。

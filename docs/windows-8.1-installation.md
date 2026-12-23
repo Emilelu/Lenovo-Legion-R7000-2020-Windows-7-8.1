@@ -43,3 +43,11 @@
 - 但 **`G:\Windows\System32\drivers\wdiwifi.sys` 不存在**，而 `wdiwifi` 服务存在（ImagePath `system32\DRIVERS\wdiwifi.sys`, Start=3）→ 这是 8.1 Wi-Fi 坏掉的直接嫌疑：Win8.1 的 WDI 回移植文件（WdiWiFi.sys/ndis.sys/Wdf01000.sys）未安装或丢失。
 - 对照源：`Win81-Drivers\02-AX200-WiFi-BT-WDI\WDI-win8\{ndis.sys, Wdf01000.sys, WdiWiFi.sys, wdiwifi-service.reg}`。
 - 修复方向：把三个 sys 复制到 `G:\Windows\System32\drivers\`，导入 wdiwifi-service.reg，重启；测试 `netsh wlan show drivers`。
+
+
+### 已执行修复（2026-12-23 14:0x）
+
+- 已备份原文件到 `G:\WDI-Backup-20261223\{ndis.sys,Wdf01000.sys}`。
+- 已把 `WDI-win8\{ndis.sys(1128000 B, 9cd2be47…), Wdf01000.sys(886552 B, 2e9e9ed1…), WdiWiFi.sys(955968 B, 5c6b9c18…)}` 复制到 `G:\Windows\System32\drivers\`（SYSTEM 权限 takeown/icacls）。
+- 验证：`wdiwifi` 服务 Start=3、ImagePath `system32\DRIVERS\wdiwifi.sys`，`Parameters\ForceLogsInMiniDump=1`。
+- 需要重启 Win8.1 验证 `netsh wlan show drivers` 和网络是否恢复。
