@@ -47,3 +47,7 @@
 
 - 已把 `scripts/verify-after-reboot/verify-win7-wifi-bt.ps1` 复制到 `H:\Windows\Temp\`。
 - 已在 H: `SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce` 写入 `VerifyWiFiBT` = `powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Windows\Temp\verify-win7-wifi-bt.ps1"` → 登录后自动生成 `C:\Users\Administrator\verify-win7.txt`。
+
+### 16:4x — ControlSet002 同步
+
+- 发现 H: 的 `ControlSet002`（LastKnownGood）里蓝牙设备键仍是 `ConfigFlags=1` 且无 `LowerFilters`；已用 SYSTEM 任务补写 `LowerFilters=['ibtusb']`、`ConfigFlags=0`（ControlSet002 的 `ibtusb` ImagePath 已正确）。回读确认。
