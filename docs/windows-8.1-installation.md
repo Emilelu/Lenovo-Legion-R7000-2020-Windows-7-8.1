@@ -83,3 +83,9 @@
 ### 验收前置（BIOS）
 
 - Win8.1 的 GTX 1650 Code 43 仍未解决（T1/P0）。`Discrete + CSM 关` 进 8.1 必黑屏；验收网卡/蓝牙请用此前实测可进桌面的组合：Hybrid（内屏正常），或 Discrete + CSM 开（外屏亮）。网卡/蓝牙验证与显卡模式无关。
+
+### 2026-12-23 17:0x — Code 43 证据补充（只读检查）
+
+- G: 最近一次启动 12-22 18:25（Hybrid：`1002:1636` 与 `10DE:1F99` 两个 PCI 设备都在）：System 里 nvlddmkm 只有 3 条安装记录（17:11 SCM 7045 / UserPnp 20003，18:20 UserPnp 20003），**无 Kernel-PnP 219 加载失败**；setupapi 最近的 problem 是 Netwtw10 `0x27` 与 ibtusb `0x25`（不是 GPU）→ Hybrid 下 nvlddmkm 能加载，与“设备管理器显示正常”一致。
+- Kernel-PnP Configuration 里 10DE 只有 10FA 音频的 400/410，没有 GPU 的 411；Enum 设备键当前无 `Problem` 值（Hybrid 正常态）。
+- 结论：Code 43 只在 Discrete（GPU 接管内屏）时出现，当前 G: 日志未保留 411/ProblemStatus → 需在 `Discrete + CSM 开` + 外接屏进系统后重采（T1 步骤）。
