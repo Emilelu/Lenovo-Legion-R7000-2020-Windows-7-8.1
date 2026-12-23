@@ -112,3 +112,11 @@
   - DestinationDirs 仍是 `nv_sysDrivers_RS_copyfiles__01 = 13`（与 556.12 原包相同）。
 - 对 1607（build 14393）的含义（**Probable**）：系统只匹配 `...14393` 节 → 原样安装 537.58 DCH 时 1F99 不在安装段；lightdev0 的“只改 build 段”方法在 537.58 上不能直接照搬（需把 `...17098` 节改成 1607 可匹配，或把 1F99.3A43 行加进 `...14393` 节）；安装可能还需参照 556.12 补丁处理 AddSoftware / Destination13→12（Unverified）。
 - 详见 `patches/windows-10/nvidia-537.58-dch-plan-b.md`。当前 VHDX 未安装 537.58，仍是 556.12 回移植。
+
+
+## 2026-12-23 19:3x — lightdev0 补丁 zip 对比与自打 nvltig.inf（Plan B 预备）
+
+- lightdev0 Release `537.58-v1607-1709` 的 zip（1,694,016 B / `3e94ee47…`）只含 46 个 Display INF + nvhda.inf，**缺 nvltig.inf**（及 nvamig/nvblig/nvcvig/nvdmig/nvhmig/nvmiig/nvtfig）→ 现成补丁不含 GTX 1650 Laptop（1F99.3A43.17AA）的 INF，不能直接用。
+- 其配方经 diff 确认只有两项：① `NTamd64.10.0...17098` → `NTamd64.10.0...14393`（2 处/文件：Manufacturer + 节头）；② 清空 AddSoftware 行。DestinationDirs 13 未改。
+- 已同配方自打 `nvltig.inf`：`Downloads\Prepared\NVIDIA-537.58-DCH-1607-1F99-patch\Display.Driver\nvltig.inf`，8,725,023 B / `d2dd7b9a2a71b6ed8601bf514610357fb149064883163c141fd181fd2f786045`；`1F99.3A43.17AA → Section317` 现落在 `...14393` 节。未安装、未验证。
+- 详见 `patches/windows-10/nvidia-537.58-dch-plan-b.md`。

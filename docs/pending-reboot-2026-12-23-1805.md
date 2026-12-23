@@ -26,3 +26,5 @@
 - 430.39 官方 Win7/8.1 包：Downloads\Drivers\430.39-desktop-win8-win7-64bit-international-whql.exe = 517,156,320 B，SHA-256 fe2d6c797657c4fe9a4000d4807f4be0ab2bc3f70114de7d6a99618efc093281（与 notebook 同名包字节相同；INF 不含 1F99）。
 
 - Win10 Plan B：`537.58-desktop-win10-win11-64bit-international-dch-whql.exe`（Downloads\Drivers，675,738,080 B / `d6345abe…dcb93`）已完整解包到 `Downloads\Prepared\NVIDIA-537.58-DCH-full`；1F99.3A43 只在 `nvltig.inf` 的 `...17098` 节（Section317），1607 的 `...14393` 节不含 → 暂未安装（详见 patches/windows-10/nvidia-537.58-dch-plan-b.md）。
+
+- Win10 Plan B 预备：lightdev0 补丁 zip 缺 nvltig.inf；已同配方自打 `Downloads\Prepared\NVIDIA-537.58-DCH-1607-1F99-patch\Display.Driver\nvltig.inf`（8,725,023 B / `d2dd7b9a…`）备用（未安装）。

@@ -25,3 +25,5 @@
 - 官方包 `537.58-desktop-win10-win11-64bit-international-dch-whql.exe`：675,738,080 B，SHA-256 `d6345abe…dcb93`；解包 `Downloads\Prepared\NVIDIA-537.58-DCH-full\`。
 - `nvlddmkm.sys` 59,190,392 B / `19dbe8ed…eb5f2` / 31.0.15.3758 / Valid NVIDIA；`nv_disp.cat` Valid WHQL；`nvpciflt.sys` 54,816 B / `201a3b0e…026a` Valid。
 - **`nvltig.inf` 分 `...14393` 与 `...17098` 两节；1F99.3A43 只在 `...17098` 节（Section317）→ 1607 不能直接匹配**，需改节或加行；详见 `patches/windows-10/nvidia-537.58-dch-plan-b.md`。
+
+- **lightdev0 zip 不含 nvltig.inf**（缺 8 个 Display INF）→ 不能直接用于 GTX 1650 Laptop；已按同配方（17098→14393 + 清空 AddSoftware）自打 `nvltig.inf`（8,725,023 B / `d2dd7b9a…`，未安装）。
