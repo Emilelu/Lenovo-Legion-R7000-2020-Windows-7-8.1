@@ -1,0 +1,39 @@
+﻿Windows 7 SP1 x64（H:） 重启验收 · 手动指引（必须按顺序做）
+================================================================
+
+本轮已完成（离线，无需你操作）：蓝牙设备键 LowerFilters=ibtusb（ControlSet001+002）、
+ibtusb.sys 放入 System32\drivers、ibtusb 服务 ImagePath 修正、补齐 USERTrust/Sectigo 证书链、
+Wi-Fi WirelessMode=63 + 52 频段掩码、写入 RunOnce 自动验收。
+
+【1】重启进 Win7
+  开始菜单 → 电源 → 重启。
+  启动菜单里选 Windows 7（H:）。
+
+【2】登录
+  账户 Administrator。
+
+【3】等 60 秒，让 RunOnce 自动生成报告
+  自动执行：C:\Windows\Temp\verify-win7-wifi-bt.ps1
+  报告文件：C:\Users\Administrator\verify-win7.txt
+  ■ 如果没有生成：
+     a) 开始菜单搜索 “Windows PowerShell”，右键 → 以管理员身份运行
+     b) 运行：
+        powershell -NoProfile -ExecutionPolicy Bypass -File C:\Windows\Temp\verify-win7-wifi-bt.ps1
+     c) 再看 C:\Users\Administrator\verify-win7.txt
+  ■ 也可用记事本打开 C:\Users\Administrator\verify-win7.txt。
+
+【4】肉眼验收（逐项打勾）
+  [ ] 设备管理器 → 蓝牙 → 应为 “Intel(R) Wireless Bluetooth(R)”（不再是 Generic Bluetooth Adapter），无黄色感叹号
+  [ ] 设备管理器 → 网络适配器 → “Intel(R) Wi-Fi 6 AX200” 无黄色感叹号
+  [ ] 右下角网络图标能看到 Wi-Fi；能连 5GHz 的 SSID（试一次）
+  [ ] 命令提示符运行 netsh wlan show drivers → “无线电类型”含 802.11ax
+  [ ] 蓝牙能开关（任务栏托盘的蓝牙图标出现）
+
+【5】若未通过，回传时写清
+  - 蓝牙设备名 + 错误代码（属性 → 设备状态）
+  - C:\Users\Administrator\verify-win7.txt 内容
+
+【6】回 Win11
+  开始菜单 → 电源 → 重启 → 启动菜单选 Windows 11 → 登录后在 DSH 说一句：
+  「Win7 验收完了，继续」
+

@@ -1,0 +1,22 @@
+﻿三系统重启验收 · 手动操作总览（2026-12-23 16:55）
+================================================================
+
+验收顺序（任选，建议按此顺序）：
+  1) Windows 10 LTSB 2016（VHDX：D:\2016ltsb.vhdx）  → 看 D:\01-Win10-LTSB2016-验收手动指引.txt
+  2) Windows 8.1 x64（G:）                              → 看 D:\02-Win8.1-验收手动指引.txt
+  3) Windows 7 SP1 x64（H:）                             → 看 D:\03-Win7-验收手动指引.txt
+
+每套系统通用流程：
+  重启 → 启动菜单选该系统 → 登录 → 等 60-90 秒（RunOnce 自动运行验收脚本）
+  → 看报告 + 按指引肉眼验收 → 重启回 Windows 11 → 在 DSH 里告诉我「xxx 验收完了，继续」
+
+三份验收报告（登录后自动生成；没生成时按对应指引里的“手动运行”再跑一次）：
+  Win10 : C:\Users\Administrator\verify-win10-gpu.txt   （盘上路径 J:\Users\Administrator\verify-win10-gpu.txt）
+  Win8.1: C:\Users\Administrator\verify-win81.txt       （盘上路径 G:\Users\Administrator\verify-win81.txt）
+  Win7  : C:\Users\Administrator\verify-win7.txt        （盘上路径 H:\Users\Administrator\verify-win7.txt）
+
+回 Win11 后：
+  - 打开 DSH，直接说「Win10/8.1/Win7 验收完了，继续」即可，我会自己去读三份 verify 文件。
+  - 不要修改 BIOS 设置；不需要你手动改注册表/替换文件（都已在离线阶段完成）。
+  - 不要运行 Fix-Code52 脚本（那是 Win10 用的，现在不需要）。
+

@@ -1,0 +1,42 @@
+﻿Windows 10 LTSB 2016（1607） 重启验收 · 手动指引（必须按顺序做）
+================================================================
+
+本轮已完成（离线，无需你操作）：nvlddmkm ImagePath 改指 DriverStore 副本、
+NVCPL 解包到 C:\NVIDIA\ControlPanel、RunOnce 安装 AppX + 自动跑验收脚本。
+
+【1】重启进 Win10
+  开始菜单 → 电源 → 重启。
+  启动菜单里选 “Windows 10 LTSB 2016”（VHDX 条目，device=vhd=[D:]\2016ltsb.vhdx）。
+
+【2】登录
+  账户 Administrator（显示名可能是 Emilelu）。登录后右下角有“测试模式”水印属正常（testsigning 开着）。
+
+【3】等 90 秒，让 RunOnce 自动生成报告
+  自动执行：C:\NVIDIA\verify-win10-gpu.ps1
+  报告文件：C:\Users\Administrator\verify-win10-gpu.txt
+  ■ 如果 90 秒后没有这个文件：
+     a) 右键开始菜单 → “Windows PowerShell(管理员)”
+     b) 运行下面命令（复制粘贴）：
+        powershell -NoProfile -ExecutionPolicy Bypass -File C:\NVIDIA\verify-win10-gpu.ps1
+     c) 再看 C:\Users\Administrator\verify-win10-gpu.txt
+
+【4】肉眼验收（逐项打勾）
+  [ ] 设备管理器（Win+X → 设备管理器）→ 显示适配器 → 应为 “NVIDIA GeForce GTX 1650”，无黄色感叹号
+  [ ] 设置 → 系统 → 显示 → 高级显示设置 → 适配器应显示 “NVIDIA GeForce GTX 1650”
+      （若仍显示 “Microsoft Basic Display Adapter” = 未通过）
+  [ ] 设置 → 系统 → 显示 → 分辨率可选；亮度滑块存在
+  [ ] 桌面右键 → “NVIDIA 控制面板” 能打开；或双击桌面 “NVIDIA Control Panel” 快捷方式（目标 C:\NVIDIA\ControlPanel\nvcplui.exe）
+  [ ] NVIDIA 控制面板 → 系统信息：显示 GTX 1650、驱动 556.12
+
+【5】若未通过，回传时写清
+  - 设备管理器里显卡条目的名称 + 黄色感叹号里的“设备状态/错误代码”（代码 43/52/10/37 等）
+  - C:\Users\Administrator\verify-win10-gpu.txt 里这些项的结果：
+      * Services\nvlddmkm\Enum 是否存在
+      * Kernel-PnP 219 / CodeIntegrity 3004/3033 有没有
+      * NvProfileUpdaterPlugin 日志里 NvAPI_Initialize 结果
+  - 屏幕截图（可选）
+
+【6】回 Win11
+  开始菜单 → 电源 → 重启 → 启动菜单选 Windows 11 → 登录后在 DSH 说一句：
+  「Win10 验收完了，继续」
+

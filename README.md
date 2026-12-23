@@ -55,6 +55,7 @@ Lenovo Legion R7000 2020（平台 82B6，Ryzen 7 4800H + GTX 1650 Laptop）在 *
 - [drivers/](drivers/) — 按 OS / 设备的驱动索引（每条含版本、来源、修改、实测状态）
 - [test-results/](test-results/) — 实测记录
 - [scripts/](scripts/) — 采集硬件 ID / 驱动 / 日志的脚本；[scripts/verify-after-reboot/](scripts/verify-after-reboot/) — 三套系统重启后验收脚本（Win10 GPU / Win8.1 网卡蓝牙 / Win7 蓝牙 Wi-Fi）
+- [docs/manual-guides/](docs/manual-guides/) — 三套系统重启验收的手动操作指引（与 `D:\` 根目录的 4 份 txt 相同）
 - [references/](references/) — 上游项目与论坛讨论
 
 ## 一句话状态
