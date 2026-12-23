@@ -30,3 +30,5 @@
 - Win10 Plan B 预备：lightdev0 补丁 zip 缺 nvltig.inf；已同配方自打 `Downloads\Prepared\NVIDIA-537.58-DCH-1607-1F99-patch\Display.Driver\nvltig.inf`（8,725,023 B / `d2dd7b9a…`）备用（未安装）。
 
 - Win10 回退包已就位：VHDX `C:\NVIDIA\537.58-1607\`（完整解包 + 自打 nvltig.inf `d2dd7b9a…` + nvltig.inf.orig + README；1,415 文件 / 2.72 GB）；若 556.12 重启仍失败，直接在 Win10 运行 `C:\NVIDIA\537.58-1607\setup.exe`。
+
+注：VHDX mtime 19:34 是本次挂载写入（放入 537.58 回退包）所致，**不再是重启指示**；判断是否重启改看 VHDX 内 `J:\Users\Administrator\verify-win10-gpu.txt` 是否存在或用户告知。
