@@ -76,3 +76,11 @@
 - 对 Win8.1 E-W81-OPT 的验证：直接按 Discrete + CSM 关 试；若黑屏：长按电源回 Win11。
 - 对 Win7：CSM 关 走「UefiSeven Win7 no-CSM」菜单条目；看 Discrete 下双屏是否都亮、GTX 1650 是否正常。
 - 对 Win10：VHDX 本来就是 UEFI 启动（CSM 无关）+ Discrete，本就在目标配置。
+
+## 2026-12-23 18:05 — Win7 下一实验 E-W7-DESK：换 nv_dispi 桌面节（已备好，等重启）
+
+- 背景：Win7 已装的 475.14 **nvlai** 走 Section019（Optimus 节，NVSupportOptimus=1/nvpciflt）→ Hybrid 正常，Discrete 内屏黑外屏亮。
+- 假设：Discrete（无 iGPU）下 Optimus 节不点内屏。改试 **nv_dispi 桌面节**（无 Optimus 标记，Section186 = 1F0A 桌面 GTX 1650 同款节）→ 也许能把 dGPU 当普通桌面显卡驱动内屏。
+- 已做：dartraiden 475.14（已加 1F99.3A43 四行→Section186）包复制到 `H:\NVIDIA-475.14-desktop`（1.53 GB）；H: SOFTWARE RunOnce 加 `NVIDIA475DesktopInstall = H:\NVIDIA-475.14-desktop\setup.exe -s -clean -noreboot`（下一次登录自动装）。
+- 注意：Win7 自带 dism 之前无法用（0xc150003a）；走 setup.exe 同 report 40 的 nvlai 安装办法。
+- 若 setup 不生效或不安装：下次启动后看 `C:\Windows\Temp\verify-win7.txt` 的 displayclass/Devices。
