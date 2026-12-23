@@ -71,3 +71,11 @@
 
 - 已把 `scripts/verify-after-reboot/verify-win81-netbt.ps1` 复制到 `G:\Windows\Temp\`。
 - 已在 G: `SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce` 写入 `VerifyNetBT` = `powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Windows\Temp\verify-win81-netbt.ps1"` → 登录后自动生成 `C:\Users\Administrator\verify-win81.txt`。
+
+### 16:4x 导入闭包复核（Confirmed）
+
+- `ndis.sys` 10.0.9926.0（307 ntoskrnl / 2 HAL / 14 NETIO / 1 WPPRECORDER）→ OK
+- `wdiwifi.sys`（43 ntoskrnl / 7 WPPRECORDER / 43 NDIS / 4 NETIO / 1 CNG / 4 WDFLDR）→ OK
+- `Wdf01000.sys`（217 ntoskrnl / 2 WDFLDR / 12 SLEEPSTUDYHELPER）、`WdfLdr.sys`（38）、`WppRecorder.sys`（36）、`SleepStudyHelper.sys`（19 ntoskrnl / 4 WPPRECORDER）→ OK
+- `Netwtw10.sys`（98 ntoskrnl / 49 NDIS / 2 HAL / 5 WDFLDR）→ OK
+- `ibtusb.sys`（DriverStore `ibtusb.inf_amd64_fc0c1fba981b4e19`，44 ntoskrnl / 6 WPPRECORDER / 4 WDFLDR）→ OK

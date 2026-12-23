@@ -51,3 +51,7 @@
 ### 16:4x — ControlSet002 同步
 
 - 发现 H: 的 `ControlSet002`（LastKnownGood）里蓝牙设备键仍是 `ConfigFlags=1` 且无 `LowerFilters`；已用 SYSTEM 任务补写 `LowerFilters=['ibtusb']`、`ConfigFlags=0`（ControlSet002 的 `ibtusb` ImagePath 已正确）。回读确认。
+
+### 16:4x 导入闭包复核（Confirmed）
+
+- `Wdf01000`/`WdfLdr`/`WppRecorder`/`SleepStudyHelper` 与 Win8.1 同一套；`ibtusb.sys`（44 ntoskrnl / 6 WPPRECORDER / 4 WDFLDR）、`ndis.sys`（268 ntoskrnl / 1 HAL / 13 NETIO）全部可解析 → OK。
