@@ -1,0 +1,28 @@
+# Windows 7 SP1 x64 安装/驱动状态
+
+## 当前状态（2026-12-23）
+
+- 位置：WD SN570 的 H:（26.3 GB）。
+- 启动：西数盘独立 ESP（I:）+ Win7 bootmgfw（见 `bios-uefi-csm.md`）。
+- 系统：6.1.7601.28116（`ntoskrnl.exe`），acpi.sys 6.1.7601.24056（Rireki patch），stornvme 6.1.7601.23403 存在。
+- 驱动（DISM 实盘 12-23）：oem17 c7372507（AMD Vega7 27.20.20911.1001）、oem31 nvlai（NVIDIA 475.14 30.0.14.7514）、oem32 nvhda 1.3.38.60、oem19 netwtw08-5（24.20.2.1）、oem28 ibtusb 22.120.0.3、oem18 amdfendr 等。
+
+## 关键步骤（已确认）
+
+1. **ACPI 0xA5**：使用 Rireki/Win7_ACPI_Patch 的修改版 `acpi.sys` 6.1.7601.24056（331,840 B）替换 `C:\Windows\System32\drivers\acpi.sys`。备份 `acpi.sys.orig`。→ 0xA5 解决。
+2. **0x7B**：NVMe 启动驱动/CDD 配置。历史问题：CDD `PCI#CC_010802` 指向 Samsung `secnvme` 导致启动设备不可用；改为 stornvme（或当前镜像使用的 IaNVMe）并确保 Boot Start。→ 可启动。
+3. **AMD Vega 7**：安装 `AMD Radeon-iCafe 21.11.1-Win7-64Bit-APU-Fix4`（C7372507.INF 补 `PCI\VEN_1002&DEV_1636&SUBSYS_3A3F17AA&REV_C6` 克隆行）。→ 完整硬件加速（Confirmed）。
+4. **NVIDIA GTX 1650**：安装 475.14 nvlai（改 INF 加 `SUBSYS_3A4317AA`）→ Hybrid 下可工作，可扩展外屏（Confirmed）。
+5. **no-CSM**：替换 I: 的两个 EFI 文件（811,520 B，11.1.7601.27515）后关 CSM 可启动（用户报告；来源 Unverified）。
+
+## 结果矩阵（Confirmed）
+
+| 模式 | 内屏 | 外屏 | 备注 |
+|---|---|---|---|
+| Hybrid | 正常 | 正常，可扩展 | AMD + NVIDIA 都装好 |
+| Discrete | 黑屏 | 正常亮 | 未解决 |
+
+## 未解决
+
+- Discrete 内屏黑。
+- 0xA5/0x7B 的具体文件级记录见 `acpi-compatibility.md` / `nvme-storage.md`。

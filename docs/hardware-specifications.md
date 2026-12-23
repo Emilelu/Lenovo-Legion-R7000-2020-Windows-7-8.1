@@ -1,0 +1,29 @@
+# 硬件规格与 ID
+
+| 项目 | 值 | 证据 |
+|---|---|---|
+| 机型 | Lenovo Legion R7000 2020 | 交接文档 / 实机 |
+| 平台 | 82B6 | 交接文档 |
+| BIOS | EUCN41WW | 交接文档 |
+| CPU | AMD Ryzen 7 4800H | 交接文档 |
+| iGPU | AMD Radeon Vega 7 (Renoir) | 交接文档 |
+| dGPU | NVIDIA GeForce GTX 1650 Laptop GPU (TU117M) | 交接文档 |
+| 无线 | Intel Wi-Fi 6 AX200 | 交接文档 |
+| 蓝牙 | USB\VID_8087&PID_0029 | 实盘 |
+| 声卡 | Realtek ALC257 | 交接文档 |
+| 内屏 | LQ156T1JW05 | 交接文档 |
+| 存储 | SK Hynix HFS512GD9TNI-L2A0B / WD Blue SN570 500GB | 实盘（Disk 0 / Disk 1） |
+
+## 完整硬件 ID（带 SUBSYS）
+
+```
+AMD Vega 7      PCI\VEN_1002&DEV_1636&SUBSYS_3A3F17AA&REV_C6
+AMD USB xHCI    PCI\VEN_1022&DEV_1639&SUBSYS_381617AA&REV_00
+Intel AX200     PCI\VEN_8086&DEV_2723&SUBSYS_00848086&REV_1A
+Realtek ALC257  HDAUDIO\FUNC_01&VEN_10EC&DEV_0257&SUBSYS_17AA387D&REV_1000
+NVIDIA HDMI Audio PCI\VEN_10DE&DEV_10FA&SUBSYS_10FA10DE&REV_A1
+AMD HDA         PCI\VEN_1022&DEV_15E3&SUBSYS_381B17AA&REV_00
+NVIDIA GTX 1650 PCI\VEN_10DE&DEV_1F99&SUBSYS_3A4317AA&REV_A1
+```
+
+> 修改 INF 时必须带 SUBSYS；只写 VEN/DEV 会匹配到其它 OEM 变体。

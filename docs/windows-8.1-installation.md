@@ -1,0 +1,37 @@
+# Windows 8.1 x64 安装/驱动状态
+
+## 当前（2026-12-23 实盘）
+
+- G:（32.5 GB NTFS，6.3.9600.22221）。海力士 ESP BCD 条目 `{4f59989f...}`，testsigning Yes。
+- DriverStore（DISM）：
+  - oem2 `nvlai.inf` 30.0.14.7514（NVIDIA GeForce GTX 1650）
+  - oem3 `nvhda.inf` 1.3.38.60
+  - oem10 `c7372507.inf` 27.20.20911.1001（AMD Radeon Graphics）
+  - oem4 `netwtw08.inf` 22.150.0.3（Intel AX200 Wi-Fi）
+  - oem5 `ibtusb.inf` 22.120.0.3（Intel Bluetooth）
+- 显示类键：0000 = oem2 NVIDIA；0001 = oem10 AMD。
+
+> 注：交接文档记载“无 AMD 驱动 / NVIDIA 只改 nv_dispi.inf”。实盘与文档冲突，见 `01-conflicts-and-gaps.md`。用户 2026-12-23 报告：**8.1 现在网卡驱动是坏的**（具体未查）。
+
+## 已知实测结果（交接文档）
+
+| BIOS 模式 | CSM | 内屏 | HDMI/DP | GTX1650 状态 |
+|---|---|---|---|---|
+| Hybrid | 未明确 | 正常 | 均无法检测外屏 | 设备管理器显示正常 |
+| Discrete | 开 | 黑屏 | 外屏可进入桌面 | **Code 43** |
+| Discrete | 关 | 黑屏 | 黑屏 | 未确认 |
+
+- 单显示器；Win+P 无投影选项；检测无反应。
+- PhysX 拓扑：内屏挂在 Microsoft Basic Display Adapter 下，GTX1650 没有显示器连接（与 Hybrid 路由相符）。
+
+## 已试无效（不要重复）
+
+- 仅改 NVIDIA 475.14 `nv_dispi.inf` 加硬件 ID → 不能解决 Code 43 / 外屏不枚举。
+- Canonkong 修改版 475.14 内核补丁（nvlddmkm_475.14）→ 仍然 Code 43。
+- Win8.1 Hybrid 下只靠当前 NVIDIA 驱动 → HDMI/DP 不枚举。
+
+## 待办
+
+- 取 nvlddmkm / Display / Kernel-PnP / setupapi.dev.log 证据。
+- 核实 AMD c7372507 在 Win8.1 的实际状态（是否工作）。
+- 查“网卡驱动是坏的”。

@@ -1,0 +1,20 @@
+# Windows 10 LTSB 2016 (1607) — NVIDIA 556.12 回移植
+
+| 字段 | 内容 |
+|---|---|
+| 驱动名称 | NVIDIA 556.12 desktop DCH backport（Win10 1507–1709） |
+| 原始下载 | https://forums.guru3d.com/threads/nvidia-driver-556-12-backport-for-windows-10-1507%E2%80%931709-gtx-900-to-rtx-40-series.461579/ |
+| 基础包 | 556.12-desktop-win10-win11-64bit-international-dch-whql.exe（659,283,184 B，SHA-256 c067d3cc…） |
+| 修改者 | dabvblov_153 / 用户会话整理（测试签名由用户会话完成） |
+| 原始版本 | 556.12 |
+| 修改内容 | 54 个 INF 改 NTamd64.10.0；删 AddSoftware 6818 行；DestinationDirs 13→12 71 行；%13%→%12% 531 行；nvlddmkm.sys 3 处字节补丁；测试签名 + Code52 修复 |
+| 支持的 Windows | Windows 10 1507–1709（LTSB 2016=1607 在范围内） |
+| 支持 PCI ID | GTX 900 / 10 / 16 / RTX 20 / 30 / 40 |
+| 安装方式 | 替换原包文件后 setup；或按文档的 Code52 修复脚本 |
+| 签名 | 修改后 sys 为自签 test-signed；需 testsigning / 关闭驱动强制签名 |
+| 需要 CSM | 不适用（Win10 原生 UEFI） |
+| 真实硬件实测 | 未在 R7000 验证（Unverified） |
+| 实测结果 | 用户 2026-12-23：设备管理器显示正常，但显示高级设置仍是基本显示适配器、无亮度/分辨率/NVIDIA 控制面板 → 未成功 |
+| 已知问题 | 需要确认是否缺 AMD iGPU 驱动 / NVIDIA Control Panel（DCH AppX） |
+
+
