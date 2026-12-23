@@ -9,3 +9,7 @@
 
 - GitHub: lightdev0/NVIDIA-DCH-Win10-v1607 — DCH 驱动仅改 INF 在 1607–1709 安装的实践（GTX 970 + Windows 10 Enterprise LTSB 2016 实测，最后可用 537.58）— https://github.com/lightdev0/NVIDIA-DCH-Win10-v1607
 - WinClassic: Jevil7452「how to patch a driver to run on older versions of Windows」— https://winclassic.net/thread/1797/patch-driver-older-versions-windows
+
+- MyDigitalLife: Windows 10 Enterprise (N) LTSB 2016 — page 72 (davevid468 556.12 1507/1607 成功; James Bond 007 1607 复现 — "always Legacy/CSM") — https://forums.mydigitallife.net/threads/discussion-windows-10-enterprise-n-ltsb-2016.73435/page-72 ; page 73 (2026-10 续) — .../page-73
+- MyDigitalLife: Resolve the issue of Nvidia's latest win7 driver not working due to the signature! page 4 (canonkong 472.12 on 1607 LTSB GTX 1660 Ti) — https://forums.mydigitallife.net/threads/resolve-the-issue-of-nvidia%E2%80%99s-latest-win7-driver-not-working-due-to-the-signature%EF%BC%81.87141/page-4
+- NVIDIA 430.39 (Win7/8.1; 首个支持 GTX 1650 notebook) — https://www.nvidia.com/download/driverResults.aspx/146341/en-us/1000

@@ -14,3 +14,28 @@
 | NVMe Win7 替代 | RDC nvmewin 3.6 — https://github.com/Retro-Driver-Consortium/rdc-nvmewin | 备用；当前 Win7 用 IaNVMe/stornvme 方案 |
 | Win7/8.1 NVIDIA 签名 | dartraiden/NVIDIA-WIn7-Win8-Signed-Driver — https://github.com/dartraiden/NVIDIA-WIn7-Win8-Signed-Driver | 475.14 签名补丁包，作备选（未在 R7000 验证） |
 | 纯 UEFI Win7 | UefiSeven-Next — https://github.com/hot-YUser/uefiseven-next | 作为 no-CSM 备选；CSM 开时不兼容（历史） |
+
+
+## 17:30–17:50 第二轮网络检索（未解显示问题）
+
+### Win10 LTSB 2016 — 556.12 有公开成功先例（重要）
+
+- MyDigitalLife 帖 page 72: https://forums.mydigitallife.net/threads/discussion-windows-10-enterprise-n-ltsb-2016.73435/page-72
+  - davevid468（2026-09）：556.12 预改包在 Windows 10 1507 LTSB 和 1607 LTSB 实测**物理显示输出 + 硬件加速**成功（RTX 3050，DP→VGA）。
+  - James Bond 007：1607 LTSB（Zotac RTX 3050 / B550M K / Ryzen 5 4600G / DP→VGA）复现；并强调“I always run Windows in Legacy / CSM mode, never in UEFI mode”。
+  - 同帖：560.70+ 在 1507–1607 只能 headless；1507–1607 有物理显示输出的最新版是 556.12；1703+ 用 610.74 也可以。
+  - 同帖：canonkong 537.58 mod 在 1607 LTSB Test Mode 安装后可正常模式运行；472.12 标准版 + canonkong mod 在 1607 LTSB（GTX 1660 Ti）成功（MDL 87141 page 4）。
+- 结论（Probable）：556.12 在 1607 本身可行；本机还差的变量最可能是 **UEFI vs Legacy/CSM**（成功者全用 CSM）。Plan B = 537.58 DCH 仅改 INF（lightdev0，已有记录）或 canonkong 537.58 mod。
+
+### Win8.1 — INF 安装节：Win8.1=MSHybrid(Section018) vs Win7=Optimus(Section019)
+
+- `G:\Windows\INF\oem2.inf` == `Win81-Drivers\01-GPU-NVIDIA-475.14\Extracted\Display.Driver\nvlai.inf`，sha256 e5ba9315…（475.14 3A43 patch）。其 `[NVIDIA_Devices.NTamd64.6.3]` → **Section018**；6.2→Section020；6.1→Section019。
+- Section018（Win8.1 实装）: NvSupportMSHybrid=1; nv_miscBase_addreg__06 → EnableMsHybrid=1、EnableCoproc=2; CopyFiles nv_sysDrivers_copyfiles__02 只带 nvlddmkm.sys（无 nvpciflt.sys）; 无 NVSupportOptimus / 无 NVBusUpperFilter。
+- Section019/020（Win7/8）: NVSupportOptimus=1、NVOptimusHCloneDisabled=1、NVBusUpperFilter=nvpciflt、CopyFiles nv_sysDrivers_copyfiles__01 含 nvpciflt.sys、AddService nvpciflt；nv_miscBase_addreg__03 无 EnableMsHybrid。
+- 实盘对照：Win7 H: class0002 InfSection=Section019 + Services\nvpciflt(Start0) + Enum\PCI\1022:1633\...\UpperFilters=nvpciflt + Class{4532C9EB...}=nvpciflt + SOFTWARE\...\Global\CoProcManager；Win8.1 G: class0000 InfSection=Section018、EnableMsHybrid=1，无 nvpciflt 服务/文件（仅 DriverStore 有）/UpperFilters。
+- 假设（Probable）：Win8.1 走 MSHybrid 节，本机 iGPU 是 Win7 改版驱动（非 WDDM1.3 合格）→ Hybrid 下外接不枚举；Discrete 无 iGPU 时 EnableMsHybrid=1 初始化失败 → Code 43。
+- 已落盘 E-W81-OPT（见 windows-8.1-installation.md 17:5x）：按 Win7 的 Section019 安装态补齐 G:，待下次 Win8.1 启动（Hybrid）验证。
+- 其它未试候选：NVIDIA 430.39 是 2019-04 首个宣布支持 GTX 1650 notebook 的 Win7/8.1 驱动（NVIDIA 驱动页 146341）；472.12 标准版是 1607 上被点名可用的 r472 最后版本。
+
+### 其余
+- Win7 Discrete 内屏黑：仍未找到公开成功案例，只能本机取证（T3）。

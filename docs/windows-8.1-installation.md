@@ -89,3 +89,15 @@
 - G: 最近一次启动 12-22 18:25（Hybrid：`1002:1636` 与 `10DE:1F99` 两个 PCI 设备都在）：System 里 nvlddmkm 只有 3 条安装记录（17:11 SCM 7045 / UserPnp 20003，18:20 UserPnp 20003），**无 Kernel-PnP 219 加载失败**；setupapi 最近的 problem 是 Netwtw10 `0x27` 与 ibtusb `0x25`（不是 GPU）→ Hybrid 下 nvlddmkm 能加载，与“设备管理器显示正常”一致。
 - Kernel-PnP Configuration 里 10DE 只有 10FA 音频的 400/410，没有 GPU 的 411；Enum 设备键当前无 `Problem` 值（Hybrid 正常态）。
 - 结论：Code 43 只在 Discrete（GPU 接管内屏）时出现，当前 G: 日志未保留 411/ProblemStatus → 需在 `Discrete + CSM 开` + 外接屏进系统后重采（T1 步骤）。
+
+
+## 2026-12-23 17:5x — E-W81-OPT：按 Win7 的 Optimus 安装态改 G:（新线索，已落盘，待重启）
+
+- 发现（Confirmed）：G: 的 oem2.inf（475.14 nvlai，sha256 e5ba…）在 `[NVIDIA_Devices.NTamd64.6.3]` 把 1F99.3A43 指到 **Section018（MSHybrid 节）**：NvSupportMSHybrid=1 + EnableMsHybrid=1 + EnableCoproc=2，无 nvpciflt、无 NVSupportOptimus；Win7 的 6.1 是 **Section019（Optimus 节）**：NVSupportOptimus=1、NVBusUpperFilter=nvpciflt、带 nvpciflt.sys、无 EnableMsHybrid。Win7 H: 有 nvpciflt 服务 + 1022:1633 桥 UpperFilters=nvpciflt + {4532C9EB…} class；G: 完全没有。这与「Win7 Hybrid 外接正常 / Win8.1 Hybrid 外接不枚举」完全对应。
+- 已执行（备份 `D:\Files\System\BIOS Rescue\G-SYSTEM-backup-20261223-before-optimus.bin`，10,747,904 B）：
+  - 删 class 0000 `EnableMsHybrid`（原 1）→ 与 Win7 一致无此值；`InfSection` Section018→Section019（记号）。
+  - 新建 `ControlSet001\Services\nvpciflt`：Type=1, Start=0, ErrorControl=0, ImagePath=`system32\DRIVERS\nvpciflt.sys`。
+  - 新建 `ControlSet001\Control\Class\{4532C9EB-FEF9-43AC-83DA-D5DE1F9A2BFF}`：Class=nvpciflt, NoDisplayClass=1, NoUseClass=1。
+  - 给 `ControlSet001\Enum\PCI\VEN_1022&DEV_1633&SUBSYS_382B17AA&REV_00\3&2411e6fe&0&09\UpperFilters` 设 REG_MULTI_SZ=`nvpciflt`。
+  - 复制 `DriverStore\FileRepository\nvlai.inf...\nvpciflt.sys` → `G:\Windows\System32\drivers\nvpciflt.sys`（42,536 B，sha256 76f8a08d…）。
+- 待验证：重启 Win8.1（建议先 Hybrid）看外接是否枚举 / Discrete Code 43 是否消失。回滚：SYSTEM 备份覆盖回去 + 删 drivers\nvpciflt.sys。
