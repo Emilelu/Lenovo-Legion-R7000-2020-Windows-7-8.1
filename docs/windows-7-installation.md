@@ -59,3 +59,9 @@
 ### 验收前置（BIOS）
 
 - Win7 的 `Discrete 内屏黑、外屏亮` 仍未解决（T3/P1）；`Discrete + CSM 关` 同样黑。验收网卡/蓝牙请用此前实测可用的 Hybrid 模式（内屏正常）；或 Discrete + CSM 开（外屏亮）。
+
+### 2026-12-23 17:0x — Discrete 内屏黑的现有日志边界（只读检查 H:）
+
+- H: 最近启动（12-22 22:47）为 Hybrid：`1002:1636`→`{4d36e968}\0000`（amdkmdag）、`10DE:1F99`→`{4d36e968}\0002`（nvlddmkm）都在；两设备的 Enum 键无 `Problem` 值。
+- System 里 nvlddmkm 只有 2 次安装记录（12-22 10:47 与 12:49 SCM 7045 + UserPnp 20003），**无 Kernel-PnP 219 / 无 nvlddmkm 失败事件** → Hybrid 下 nvlddmkm 正常加载。
+- Discrete 内屏黑那次的现场（eDP 输出/backlight/GOP）没有留在当前日志里 → 需在 Discrete + CSM 开、接外接屏进系统后重采（T3 步骤）。
