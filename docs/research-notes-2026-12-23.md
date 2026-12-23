@@ -53,3 +53,9 @@
 - 已做：dartraiden 475.14（已加 1F99.3A43 四行→Section186）包复制到 `H:\NVIDIA-475.14-desktop`（1.53 GB）；H: SOFTWARE RunOnce 加 `NVIDIA475DesktopInstall = H:\NVIDIA-475.14-desktop\setup.exe -s -clean -noreboot`（下一次登录自动装）。
 - 注意：Win7 自带 dism 之前无法用（0xc150003a）；走 setup.exe 同 report 40 的 nvlai 安装办法。
 - 若 setup 不生效或不安装：下次启动后看 `C:\Windows\Temp\verify-win7.txt` 的 displayclass/Devices。
+
+
+### 19:2x — 537.58 DCH 官方包实测解包（Plan B）
+
+- GitHub `lightdev0/NVIDIA-DCH-Win10-v1607` README（19:1x 读）：做法 = testsigning on → 用 7-Zip 解官方包 → 用补丁文件替换 → 跑 setup.exe → 提示发布者未知时选“仍安装” → 装完关 testsigning；作者在 GTX 970 + Win10 Enterprise LTSB 2016 实测，称最后可用版本 537.58（2023-10-10）。
+- 本机解包 537.58 DCH（675,738,080 B / `d6345abe…dcb93`）：`nvltig.inf` 的 1F99.3A43 只在 `...17098` 节 → 1607（14393）不能直接匹配；详见 `patches/windows-10/nvidia-537.58-dch-plan-b.md`。

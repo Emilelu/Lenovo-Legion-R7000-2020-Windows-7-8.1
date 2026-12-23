@@ -93,3 +93,22 @@
 - PE 导入表：`HAL.dll` 4、`ntoskrnl.exe` 325、`NETIO.SYS` 4、`ksecdd.sys` 1；对 1607 的 `ntoskrnl.exe` 10.0.14393.2273 / `HAL.dll` 导出逐一解析 → **0 缺失**。不导入 `dxgkrnl.sys`（1607 `dxgkrnl.sys` 37 个导出无 `DxgkInitialize`；`ntoskrnl.exe` 2741 个导出无 `Dxgk*`）。
 - 结论：导入层不是阻塞点（文件/签名/服务/设备绑定/内核导入都解析成功），问题在运行时 OS 兼容检查或显示初始化路径（与 13:39 启动无 PnP 219、NvAPI -6、Control\Video 仅 BasicDisplay 一致）。
 - `C:\NVIDIA\verify-win10-gpu.cmd` 与仓库 `scripts/verify-after-reboot/verify-win10-gpu.cmd` 哈希一致（2,929 B）。
+
+
+## 2026-12-23 19:2x — Plan B：NVIDIA 537.58 DCH 官方包已下载并解包核对（未安装）
+
+- 包：`537.58-desktop-win10-win11-64bit-international-dch-whql.exe`，675,738,080 B，SHA-256 `d6345abe590e151796abc424d6661508735ab86cff58fb644f23d270e89dcb93`；本地 `D:\Files\Workspace\LegacyOS\R7000-Legacy-Windows\Downloads\Drivers\`，解包在 `...\Downloads\Prepared\NVIDIA-537.58-DCH-full\`。
+- 官方直链：https://us.download.nvidia.com/Windows/537.58/537.58-desktop-win10-win11-64bit-international-dch-whql.exe（同目录 `...-nsd-dch-whql.exe` 也存在，675,858,776 B，未下载）。官网已无 537.58 Standard 包（`...-whql.exe` 404）。
+- `Display.Driver`：181 文件（54 个 `.inf`、3 个 `.sys`，无 `.sy_`）。
+  - `nvlddmkm.sys` 59,190,392 B / SHA-256 `19dbe8ed10da6052ebff22b70f51b710c8233abb237bd544163025b1313eb5f2` / 31.0.15.3758 / **Valid CN=NVIDIA Corporation**。
+  - `nvpciflt.sys` 54,816 B / `201a3b0ede6a927a61dc48bedd66d3aeceb2c77719964e073d7a801abad6026a` / 31.0.15.3758 / Valid NVIDIA。
+  - `nv_disp.cat` 3,590,900 B / `08ad09f3b13e78d40b674914178b51090eabf99df3fd1571c7dcbb367d8b430b` / Valid WHQL（Microsoft Windows Hardware Compatibility Publisher）。
+  - `nvltig.inf`（8,854,375 B / `426f9115a9148575b25b9292d9e7962d5c6d86ac91a2e3971db58a2140c9a3b3`）：DriverVer `10/04/2023, 31.0.15.3758`，CatalogFile `NV_DISP.CAT`。
+- **关键结构（Confirmed）**：`[Manufacturer]` 为 `%NVIDIA_A% = NVIDIA_Devices,NTamd64.10.0...14393,NTamd64.10.0...17098`，两个节分开：
+  - `[NVIDIA_Devices.NTamd64.10.0...14393]`（第 229 行）：168 条 model 行 / 49 个 DEV ID，**不含 1F99**。
+  - `[NVIDIA_Devices.NTamd64.10.0...17098]`（第 399 行）：749 条 model 行 / 132 个 DEV ID，含 `%NVIDIA_DEV.1F99.3A43.17AA% = Section317, PCI\VEN_10DE&DEV_1F99&SUBSYS_3A4317AA`（第 745 行）。
+  - `[Strings]` 有 `NVIDIA_DEV.1F99.3A43.17AA = "NVIDIA GeForce GTX 1650"`。
+  - `Section317`：`NvSupportMSHybrid = 1`、`FeatureScore = CF`；`.Services` 装 `nvlddmkm` + `NVDisplay.ContainerLocalSystem`。
+  - DestinationDirs 仍是 `nv_sysDrivers_RS_copyfiles__01 = 13`（与 556.12 原包相同）。
+- 对 1607（build 14393）的含义（**Probable**）：系统只匹配 `...14393` 节 → 原样安装 537.58 DCH 时 1F99 不在安装段；lightdev0 的“只改 build 段”方法在 537.58 上不能直接照搬（需把 `...17098` 节改成 1607 可匹配，或把 1F99.3A43 行加进 `...14393` 节）；安装可能还需参照 556.12 补丁处理 AddSoftware / Destination13→12（Unverified）。
+- 详见 `patches/windows-10/nvidia-537.58-dch-plan-b.md`。当前 VHDX 未安装 537.58，仍是 556.12 回移植。

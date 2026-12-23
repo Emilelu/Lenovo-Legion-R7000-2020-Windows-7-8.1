@@ -18,3 +18,10 @@
 | 已知问题 | VHDX 无 PowerShell（RunOnce 已改 cmd）；AMD iGPU 未枚举（Discrete）；MDL 先例 1607+556.12 需 Legacy/CSM；Plan B = 537.58 DCH 仅改 INF（lightdev0）或 canonkong 537.58 mod |
 
 
+
+
+## Plan B — NVIDIA 537.58 DCH（19:2x 已下载/解包，未安装）
+
+- 官方包 `537.58-desktop-win10-win11-64bit-international-dch-whql.exe`：675,738,080 B，SHA-256 `d6345abe…dcb93`；解包 `Downloads\Prepared\NVIDIA-537.58-DCH-full\`。
+- `nvlddmkm.sys` 59,190,392 B / `19dbe8ed…eb5f2` / 31.0.15.3758 / Valid NVIDIA；`nv_disp.cat` Valid WHQL；`nvpciflt.sys` 54,816 B / `201a3b0e…026a` Valid。
+- **`nvltig.inf` 分 `...14393` 与 `...17098` 两节；1F99.3A43 只在 `...17098` 节（Section317）→ 1607 不能直接匹配**，需改节或加行；详见 `patches/windows-10/nvidia-537.58-dch-plan-b.md`。

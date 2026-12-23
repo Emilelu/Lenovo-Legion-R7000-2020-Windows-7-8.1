@@ -24,3 +24,5 @@
 - G:\WDI-Backup-20261223\：ndis.sys、Wdf01000.sys；G:\WDF-Backup-20261223\：Wdf01000.sys、WdfLdr.sys、WppRecorder.sys。
 - G:\NVIDIA-Backup-20261223\：drivers-nvlddmkm.sys.riolin、driverstore-nvlddmkm.sys.riolin（均 37,172,648 B / `b4fa31c2…`，CN=Riolin Limited 重签版；19:0x 换回原签前备份）。
 - 430.39 官方 Win7/8.1 包：Downloads\Drivers\430.39-desktop-win8-win7-64bit-international-whql.exe = 517,156,320 B，SHA-256 fe2d6c797657c4fe9a4000d4807f4be0ab2bc3f70114de7d6a99618efc093281（与 notebook 同名包字节相同；INF 不含 1F99）。
+
+- Win10 Plan B：`537.58-desktop-win10-win11-64bit-international-dch-whql.exe`（Downloads\Drivers，675,738,080 B / `d6345abe…dcb93`）已完整解包到 `Downloads\Prepared\NVIDIA-537.58-DCH-full`；1F99.3A43 只在 `nvltig.inf` 的 `...17098` 节（Section317），1607 的 `...14393` 节不含 → 暂未安装（详见 patches/windows-10/nvidia-537.58-dch-plan-b.md）。

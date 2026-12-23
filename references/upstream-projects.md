@@ -9,6 +9,7 @@
 | RDC nvmewin | https://github.com/Retro-Driver-Consortium/rdc-nvmewin | 开源 NVMe 驱动（Win7 可选） |
 | dartraiden NVIDIA Win7/8 Signed Driver | https://github.com/dartraiden/NVIDIA-WIn7-Win8-Signed-Driver | Win7/8.1 签名修改 475.14 |
 | UefiSeven-Next | https://github.com/hot-YUser/uefiseven-next | 历史尝试；已不在当前 Win7 启动链（当前 CSM 关 = I: 魔改 bootmgfw） |
+| NVIDIA 537.58 DCH (Win10/11) | https://us.download.nvidia.com/Windows/537.58/537.58-desktop-win10-win11-64bit-international-dch-whql.exe | Win10 1607 Plan B 候选（已下载解包，未安装；SHA-256 `d6345abe…`） |
 | NVIDIA 556.12 Win10 1507-1709 backport | https://forums.guru3d.com/threads/nvidia-driver-556-12-backport-for-windows-10-1507%E2%80%931709-gtx-900-to-rtx-40-series.461579/ | Win10 LTSB 2016 的 NVIDIA 回移植 |
 | Wuyou WDI Wi-Fi thread | https://bbs.wuyou.net/forum.php?mod=viewthread&tid=448278 | Win7/8.1 AX200 WDI |
 | Intel AX200 support | https://www.intel.com/content/www/us/en/support/articles/000005602/wireless.html | 官方 OS 支持表 |
