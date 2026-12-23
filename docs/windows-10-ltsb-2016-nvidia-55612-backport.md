@@ -70,3 +70,11 @@
 
 - 已把 `scripts/verify-after-reboot/verify-win10-gpu.ps1` 复制到 `C:\NVIDIA\verify-win10-gpu.ps1`。
 - 已在 `SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce` 追加 `NVIDIAVerify` = `powershell -NoProfile -ExecutionPolicy Bypass -File "C:\NVIDIA\verify-win10-gpu.ps1"`（与已有 `InstallNVCPL` 并列）→ 登录后自动生成 `C:\Users\<用户>\verify-win10-gpu.txt`。
+
+## 2026-12-23 16:4x — ImagePath 改指 DriverStore（实验，下一次启动生效）
+
+- 推理：556.12 的原始 INF 本来把 ServiceBinary 放在 `%13%`（DriverStore）——回移植为 1507/1511 SetupAPI 改成了 `%12%`（System32\drivers）；原帖也说明“从 DriverStore 位置加载后功能更完整”。1607 仍是 pre-1703 的 DCH 早期模型，硬件/固件旁路文件（DriverStore nvlti 目录 137 个文件）与 nvlddmkm 同目录，改回 DriverStore 路径可排除“驱动找不到同目录文件而静默中止”的可能。
+- 已改（备份 `D:\Files\System\BIOS Rescue\J-SYSTEM-backup-20261223-before-imagepath.bin`）：
+  `HKLM\SYSTEM\ControlSet001\Services\nvlddmkm\ImagePath` →
+  `\SystemRoot\System32\DriverStore\FileRepository\nvlti.inf_amd64_f19e518817d43ac1\nvlddmkm.sys`（与 System32 副本同哈希 d96802d7…，主机 Win11 也是 DriverStore 路径）。
+- 回滚：把 ImagePath 改回 `\SystemRoot\system32\DRIVERS\nvlddmkm.sys`。
