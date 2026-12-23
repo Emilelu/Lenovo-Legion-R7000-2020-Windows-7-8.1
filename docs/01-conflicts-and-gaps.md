@@ -22,7 +22,7 @@
 2. Win8.1 Vega 7 驱动是否实际工作（当前实盘有 c7372507）。
 3. Win7 Discrete 内屏黑的 eDP/GOP/VBIOS 证据。
 4. Win7 “两个魔改 EFI”（I:，811,520 B，11.1.7601.27515，NotSigned）的来源/修改点/可复现性（已归档 `boot/efi/win7-esp/`；不是 UefiSeven；反汇编待做）。
-5. 8.1 网卡驱动损坏的具体设备/错误码。
+5. ~~8.1 网卡驱动损坏的具体设备/错误码~~ → 已定位 Confirmed：`wdiwifi.sys` 缺失 + 旧 `ndis.sys` 无 WDI 导出 + KMDF 1.13/1.15 不匹配（setupapi：Netwtw10 0xC000026C/0x27、ibtusb 0x25）；修复已落盘待重启。
 6. AX200 Wi-Fi/蓝牙在 Win7/Win8.1 的最终结果。
 7. Win10 LTSB 2016 556.12 回移植在 R7000 的实测结果。
 8. E-W81-OPT / E-W7-DESK / Win10 ImagePath→DriverStore 的重启验证结果。

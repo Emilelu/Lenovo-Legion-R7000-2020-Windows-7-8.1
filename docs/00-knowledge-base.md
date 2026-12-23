@@ -75,7 +75,7 @@
   - Discrete + CSM 开：外屏能进完整 Windows 桌面，内屏黑，GTX 1650 报 **Code 43**，只有 1 个显示器，Win+P 无选项。
   - Discrete + CSM 关：内外屏均黑（未确认）。
 - 已试无效：仅改 475.14 INF、Canonkong 修改版 475.14 内核补丁（仍 Code 43）。不要重复推荐。
-- 未获取诊断：nvlddmkm 事件日志、Display/Kernel-PnP 错误、setupapi.dev.log、GPU-Z VBIOS、驱动初始化失败原因。
+- 未获取诊断（Discrete 下 Code 43 现场）：nvlddmkm/Display/Kernel-PnP 失败日志、GPU-Z VBIOS；Hybrid 最近启动无 Kernel-PnP 219、无 Problem，setupapi 的 problem 仅 Netwtw10 0x27 / ibtusb 0x25。（12-23 18:3x 已核对驱动文件哈希/签名：G: nvlddmkm.sys 37,172,648 B / `b4fa31c2…` / UnknownError / CN=Riolin Limited，与 nvlai 原包及 dartraiden 包都不一致 → 来源 Unverified。）
 
 **实盘检查（2026-12-23 13:54，DISM + 注册表）**
 - DriverStore 有：`nvlai.inf` 30.0.14.7514（oem2，NVIDIA）、`nvhda.inf` 1.3.38.60（oem3）、`c7372507.inf` 27.20.20911.1001（oem10，AMD）、`netwtw08.inf` 22.150.0.3（oem4）、`ibtusb.inf` 22.120.0.3（oem5）等。
