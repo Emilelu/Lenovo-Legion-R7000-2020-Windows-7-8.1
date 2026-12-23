@@ -59,3 +59,9 @@
   - 无 AMD iGPU（`VEN_1002` 从未出现在 setupapi/Enum\PCI）→ 该 VHDX 一直以 Discrete 模式启动。
 - DriverStore 中只有 nvhda / nvlti / nvraid 三个 nv* 包；`nvpcf` 服务没有也不影响（主机 Win11 同样没有 nvpcf/nvpciflt 服务）。`nvlti` 目录 137 个文件，`nvldumdx.dll`、`nvwgf2umx.dll`、`nvoglv64.dll`、`nvapi64.dll`、`nvcuda.dll`(System32) 均在。
 - 结论：13:39 那次启动里，驱动文件/签名/服务/设备绑定均已就绪，但 nvlddmkm 没有完成显示初始化（既无 PnP 失败事件，也未被 Basic Display 取代的日志）→ **下一次 Win10 启动需采集 `nvlddmkm` 是否被 PnP 调用**（见 troubleshooting）。
+
+## 先例与备选（2026-12-23 补）
+
+- GitHub `lightdev0/NVIDIA-DCH-Win10-v1607`：DCH 驱动**只改 INF**（去掉 build 限定）即可在 1607–1709 安装，作者在 GTX 970 + Windows 10 Enterprise LTSB 2016 实测通过；最后可用版本 537.58（2023-10-10）。说明 1607 原生支持 DCH 驱动模型，556.12 需要的 3 处内核补丁是 537.58 之后新增检查的产物。
+- 该做法安装时可能提示「Windows can't verify the publisher…」→ 选「Install this driver software anyway」，或临时开 testsigning，装完关闭。
+- **Plan B**：若 556.12 在 1607 上重启后仍不接管显示，改试 537.58 DCH（仅改 INF 的 build 段即可安装）；537.58 覆盖 GTX 16 系。
