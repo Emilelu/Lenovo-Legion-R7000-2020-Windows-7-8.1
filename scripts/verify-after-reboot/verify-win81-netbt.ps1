@@ -44,6 +44,7 @@ try {
 } catch { W ('  ERR ' + $_.Exception.Message) }
 
 W '--- GPU (E-W81-OPT snapshot)'
+try { $ig=Get-WmiObject Win32_PnPEntity | Where-Object {$_.PNPDeviceID -match 'VEN_1002&DEV_1636'}; W ('  iGPU VEN_1002:1636 present=' + [bool]$ig) } catch {}
 try {
   Get-WmiObject Win32_VideoController | ForEach-Object { W ('  ' + $_.Name + ' | status=' + $_.Status + ' | err=' + $_.ConfigManagerErrorCode + ' | driver=' + $_.DriverVersion + ' | ' + $_.PNPDeviceID) }
 } catch { W ('  ERR ' + $_.Exception.Message) }

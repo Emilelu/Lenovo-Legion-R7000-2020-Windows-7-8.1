@@ -44,4 +44,11 @@ try {
   }
 } catch { W ('  ERR ' + $_.Exception.Message) }
 
+W '--- GPU / mode snapshot'
+try { Get-WmiObject Win32_VideoController | ForEach-Object { W ('  ' + $_.Name + ' | status=' + $_.Status + ' | err=' + $_.ConfigManagerErrorCode + ' | driver=' + $_.DriverVersion + ' | ' + $_.PNPDeviceID) } } catch { W ('  ERR ' + $_.Exception.Message) }
+try { $ig=Get-WmiObject Win32_PnPEntity | Where-Object {$_.PNPDeviceID -match 'VEN_1002&DEV_1636'}; W ('  iGPU VEN_1002:1636 present=' + [bool]$ig) } catch {}
+try { Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}' -ErrorAction SilentlyContinue | ForEach-Object { $v=Get-ItemProperty $_.PSPath; if($v.DriverDesc -match 'NVIDIA|AMD'){ W ('  displayclass '+$_.PSChildName+': '+$v.DriverDesc+' | InfSection='+$v.InfSection+' | DriverVersion='+$v.DriverVersion+' | AdapterString='+$v.'HardwareInformation.AdapterString') } } } catch { W ('  ERR class ' + $_.Exception.Message) }
+foreach($n in @('nvlddmkm','nvpciflt','amdkmdag')) { $sv=Get-Service -Name $n -ErrorAction SilentlyContinue; if($sv){ W ('  svc '+$n+' status='+$sv.Status) } else { W ('  svc '+$n+' (no service)') } }
+try { Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue; $scr=[System.Windows.Forms.Screen]::AllScreens; W ('  screens=' + $scr.Count); $scr | ForEach-Object { W ('    ' + $_.DeviceName + ' ' + $_.Bounds.Width + 'x' + $_.Bounds.Height + ' primary=' + $_.Primary) } } catch { W ('  screen enum ERR ' + $_.Exception.Message) }
+
 W ('=== saved to ' + $out)
