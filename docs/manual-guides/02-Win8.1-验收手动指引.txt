@@ -43,3 +43,12 @@ System32\drivers，禁用 NdisImPlatform，写入 RunOnce 自动验收脚本。
   开始菜单 → 电源 → 重启 → 启动菜单选 Windows 11 → 登录后在 DSH 说一句：
   「8.1 验收完了，继续」
 
+
+
+【17:50 新增 · Win8.1 显卡实验 E-W81-OPT（已落盘，待重启）】
+  已按 Win7 的 "Optimus 安装态" 给 G: 补齐：nvpciflt 服务 + 1022:1633 桥 UpperFilters + 删 EnableMsHybrid。
+  这次重启后除了网卡/蓝牙，也请看显卡一眼：
+  - 设备管理器 → 显示适配器：GTX 1650 是否正常（无黄色感叹号/Code 43）
+  - 是否出现外接显示器（HDMI/DP）
+  - 若这次是 Hybrid 启动且外接仍不枚举，记下；若 Discrete+CSM 开 下 Code 43 消失，也记下。
+  - 如果启动蓝屏/黑屏：长按电源键关机再开机进 Win11，先别重复同模式。
