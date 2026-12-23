@@ -13,7 +13,7 @@
 2. **0x7B**：NVMe 启动驱动/CDD 配置。历史问题：CDD `PCI#CC_010802` 指向 Samsung `secnvme` 导致启动设备不可用；改为 stornvme（或当前镜像使用的 IaNVMe）并确保 Boot Start。→ 可启动。
 3. **AMD Vega 7**：安装 `AMD Radeon-iCafe 21.11.1-Win7-64Bit-APU-Fix4`（C7372507.INF 补 `PCI\VEN_1002&DEV_1636&SUBSYS_3A3F17AA&REV_C6` 克隆行）。→ 完整硬件加速（Confirmed）。
 4. **NVIDIA GTX 1650**：安装 475.14 nvlai（改 INF 加 `SUBSYS_3A4317AA`）→ Hybrid 下可工作，可扩展外屏（Confirmed）。
-5. **no-CSM**：替换 I: 的两个 EFI 文件（811,520 B，11.1.7601.27515）后关 CSM 可启动（用户报告；来源 Unverified）。
+5. **no-CSM**：I: ESP 的 **魔改 EFI**（`I:\EFI\Microsoft\Boot\bootmgfw.efi` / `bootx64.efi`，811,520 B，11.1.7601.27515，字节相同 SHA-256 `f87ea036…`，NotSigned）→ 关 CSM 可启动（**用户确认 12-23：CSM 关启动就是这个魔改 EFI，不是 UefiSeven**；文件已归档 `boot/efi/win7-esp/`，改动点 Unverified）。
 
 ## 结果矩阵（Confirmed）
 
@@ -25,6 +25,7 @@
 ## 未解决
 
 - Discrete 内屏黑。
+- 2026-12-23 18:05 已备 E-W7-DESK（见下），待重启验证。
 - 0xA5/0x7B 的具体文件级记录见 `acpi-compatibility.md` / `nvme-storage.md`。
 
 ## 2026-12-23 15:xx 追加修复（已落盘，待重启验证）
@@ -58,7 +59,7 @@
 
 ### 验收前置（BIOS）
 
-- Win7 的 `Discrete 内屏黑、外屏亮` 仍未解决（T3/P1）；`Discrete + CSM 关` 同样黑。验收网卡/蓝牙请用此前实测可用的 Hybrid 模式（内屏正常）；或 Discrete + CSM 开（外屏亮）。
+- 目标配置（用户 18:02）：`Discrete + CSM 关`，内屏+外屏都亮。`Discrete 内屏黑、外屏亮` 仍未解决（T3/P1）；E-W7-DESK 已备好待重启验证。
 
 ### 2026-12-23 17:0x — Discrete 内屏黑的现有日志边界（只读检查 H:）
 
@@ -74,7 +75,7 @@
 - 用户原话：「win7是hybrid 开csm 内屏走核显才能亮 外屏也能走独显亮 我的需求是独显直连 且不开csm两个屏都能亮 win8.1和win10也要能这样」
 - 此前任何“先切 Hybrid / 或 Discrete+CSM 开”的指引只是临时定位手段，**不是验收标准**；已把 D:\ 四份指引改写为以该目标配置为准。
 - 对 Win8.1 E-W81-OPT 的验证：直接按 Discrete + CSM 关 试；若黑屏：长按电源回 Win11。
-- 对 Win7：CSM 关 走「UefiSeven Win7 no-CSM」菜单条目；看 Discrete 下双屏是否都亮、GTX 1650 是否正常。
+- 对 Win7：CSM 关启动 = Win7 ESP（I:）上的魔改 bootmgfw.efi（固件启动项 {3cff417e…} → partition=I:；**不是 UefiSeven**）；看 Discrete 下双屏是否都亮、GTX 1650 是否正常。
 - 对 Win10：VHDX 本来就是 UEFI 启动（CSM 无关）+ Discrete，本就在目标配置。
 
 ## 2026-12-23 18:05 — Win7 下一实验 E-W7-DESK：换 nv_dispi 桌面节（已备好，等重启）
@@ -84,3 +85,21 @@
 - 已做：dartraiden 475.14（已加 1F99.3A43 四行→Section186）包复制到 `H:\NVIDIA-475.14-desktop`（1.53 GB）；H: SOFTWARE RunOnce 加 `NVIDIA475DesktopInstall = H:\NVIDIA-475.14-desktop\setup.exe -s -clean -noreboot`（下一次登录自动装）。
 - 注意：Win7 自带 dism 之前无法用（0xc150003a）；走 setup.exe 同 report 40 的 nvlai 安装办法。
 - 若 setup 不生效或不安装：下次启动后看 `C:\Windows\Temp\verify-win7.txt` 的 displayclass/Devices。
+
+### 2026-12-23 18:1x — Win7 CSM 关启动链核对（魔改 EFI，不是 UefiSeven）
+
+- **用户确认**：Win7 关 CSM 的启动 = Win7 ESP（I:）上的魔改 EFI，**不是 UefiSeven**。
+- I: 文件：`I:\EFI\Microsoft\Boot\bootmgfw.efi` 与 `I:\EFI\Boot\bootx64.efi` 字节相同（811,520 B，SHA-256 `f87ea036c2972154d00da56be4664979ceab4d54bae4f10cba5320641df92e90`）；VersionInfo 11.1.7601.27515（win7sp1_ldr_escrow.241212-0631），Microsoft Boot Manager，OriginalFilename=bootmgr.exe；`Get-AuthenticodeSignature` = **NotSigned**；PE security directory VA=0/Size=0。
+- `.bak`（两者）= 2,855,368 B，Win11 原版（10.0.26100.30227，Valid，SHA-256 `d8ee3eb9…`）。
+- 对照 `H:\Windows\Boot\EFI\bootmgfw.efi` = 745,392 B，6.1.7600.16385（win7_rtm.090713-1255），Valid，SHA-256 `0b04ccd7d518d8bb81429f4468781bd53edd3a0d4a269a4759f6138004c5d626` → 不是同一个文件。
+- S:/I: 均无 UefiSeven 文件/目录；I:/S: BCD 都没有 UefiSeven 条目。固件项 `{3cff417e-fe29-11f1-afb2-806e6f6e6963}` → partition=I:，path `\EFI\Microsoft\Boot\bootmgfw.efi`。CSM 开走 S: BCD 的 `Windows 7 (CSM)` `{8e7b69ec-637b-43fe-aebb-ecc41bd5536e}` → H:。
+- 已归档：仓库 `boot/efi/win7-esp/`（bootmgfw.efi、bootx64.efi、BCD-I-enum.txt、BCD-S-enum.txt、README.md）。
+- **H: 残留 UefiSeven 时代组件**：`u7gop.sys`（11,704 B，SHA-256 0c49127e…）、`u7kbd.sys`（12,216 B，SHA-256 6b68b7d5…，签名 Valid）；`ControlSet001\Services\u7gop`（Start=0, Group Video Init）、`Services\u7kbd`（Start=0, Group Extended Base）仍在。`H:\Windows\ntbtlog.txt`（UTF-16，写入 12-22 16:58）里 u7gop/u7kbd 各 19 次 `Loaded driver`、nvlddmkm/nvpciflt 15 次、amdkmdag 11 次。暂未动，是否影响 Discrete 内屏待验证。
+
+
+### 2026-12-23 18:3x — 驱动文件哈希/签名核对（只读，Confirmed）
+
+- `H:\Windows\System32\drivers\nvlddmkm.sys` = 37,177,912 B，SHA-256 `0d26db0cc28283415060b7ab5506fa7ae45e5d09201692ddb33e1ec828c4876b`，版本 30.0.14.7514，`Get-AuthenticodeSignature` = Valid（CN=NVIDIA Corporation）。
+- 与本地包一致：`Downloads\Prepared\NVIDIA-475.14-Expanded-Display\nvlddmkm.sys`、`NVIDIA-475.14-Win7-expanded\Display.Driver\nvlddmkm.sys`、以及 `Win81-Drivers\01-GPU-NVIDIA-475.14\Extracted\Display.Driver\nvlddmkm.sy_` 展开结果（同哈希）→ 即 475.14 notebook `nvlai` 原包驱动。
+- `H:\Windows\System32\drivers\nvpciflt.sys` = 42,536 B，SHA-256 `76f8a08d…`，30.0.14.7514，Valid NVIDIA。
+- 对照：dartraiden 475.14（E-W7-DESK 包，`H:\NVIDIA-475.14-desktop\Display.Driver\nvlddmkm.sy_`）展开为 37,177,760 B / `520de39b…`，UnknownError / CN=Atheros Communications Inc. → 装完会替换当前文件（预期）。

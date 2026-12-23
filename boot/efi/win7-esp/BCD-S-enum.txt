@@ -1,0 +1,341 @@
+
+Firmware Boot Manager
+---------------------
+identifier              {fwbootmgr}
+displayorder            {bootmgr}
+                        {4ff51c8c-fdf5-11f1-958f-806e6f6e6963}
+                        {8147b273-fda5-11f1-8c9e-806e6f6e6963}
+                        {3cff417e-fe29-11f1-afb2-806e6f6e6963}
+                        {682fe982-fda4-11f1-93cc-bfa945b85ff6}
+                        {682fe983-fda4-11f1-93cc-bfa945b85ff6}
+                        {2b78cadd-fda9-11f1-a92c-9dae60de8a73}
+                        {2b78cade-fda9-11f1-a92c-9dae60de8a73}
+                        {2b78cadf-fda9-11f1-a92c-9dae60de8a73}
+timeout                 2
+
+Windows Boot Manager
+--------------------
+identifier              {bootmgr}
+device                  partition=S:
+path                    \EFI\Microsoft\Boot\bootmgfw.efi
+description             Windows Boot Manager
+locale                  zh-CN
+inherit                 {globalsettings}
+default                 {default}
+resumeobject            {a8668c69-fdf3-11f1-8253-002b672c3503}
+displayorder            {default}
+                        {a8668c6a-fdf3-11f1-8253-002b672c3503}
+                        {4f59989f-fde4-11f1-81e7-da24d6dfa37e}
+                        {8e7b69ec-637b-43fe-aebb-ecc41bd5536e}
+toolsdisplayorder       {memdiag}
+timeout                 10
+custom:26000024         No
+
+Firmware Application (101fffff)
+-------------------------------
+identifier              {2b78cadd-fda9-11f1-a92c-9dae60de8a73}
+description             EFI USB Device
+
+Firmware Application (101fffff)
+-------------------------------
+identifier              {2b78cade-fda9-11f1-a92c-9dae60de8a73}
+description             EFI DVD/CDROM
+
+Firmware Application (101fffff)
+-------------------------------
+identifier              {2b78cadf-fda9-11f1-a92c-9dae60de8a73}
+description             EFI Network
+
+Firmware Application (101fffff)
+-------------------------------
+identifier              {3cff417e-fe29-11f1-afb2-806e6f6e6963}
+device                  partition=I:
+path                    \EFI\Microsoft\Boot\bootmgfw.efi
+description             Windows Boot Manager
+
+Firmware Application (101fffff)
+-------------------------------
+identifier              {4ff51c8c-fdf5-11f1-958f-806e6f6e6963}
+device                  partition=S:
+path                    \EFI\Microsoft\Boot\bootmgfw.efi
+description             Windows Boot Manager
+
+Firmware Application (101fffff)
+-------------------------------
+identifier              {4ff51c8d-fdf5-11f1-958f-806e6f6e6963}
+device                  partition=S:
+path                    \EFI\Microsoft\Boot\bootmgfw.efi
+description             Windows Boot Manager
+
+Firmware Application (101fffff)
+-------------------------------
+identifier              {682fe982-fda4-11f1-93cc-bfa945b85ff6}
+device                  partition=\Device\HarddiskVolume4
+description             EFI Hard Drive (SKHynix_HFS512GD9TNI-L2A0B)
+
+Firmware Application (101fffff)
+-------------------------------
+identifier              {682fe983-fda4-11f1-93cc-bfa945b85ff6}
+device                  partition=\Device\HarddiskVolume5
+description             EFI Hard Drive 1 (SKHynix_HFS512GD9TNI-L2A0B)
+
+Firmware Application (101fffff)
+-------------------------------
+identifier              {8147b273-fda5-11f1-8c9e-806e6f6e6963}
+device                  partition=E:
+description             EFI Hard Drive 2 (WD Blue SN570 500GB SSD)
+
+Windows Boot Loader
+-------------------
+identifier              {default}
+device                  partition=C:
+path                    \Windows\system32\winload.efi
+description             Windows 11
+locale                  zh-CN
+inherit                 {bootloadersettings}
+testsigning             Yes
+isolatedcontext         Yes
+allowedinmemorysettings 0x15000075
+osdevice                partition=C:
+systemroot              \Windows
+resumeobject            {0cc62746-fda3-11f1-b22b-fc9e78a7dc54}
+nx                      OptIn
+bootmenupolicy          Legacy
+
+Windows Boot Loader
+-------------------
+identifier              {4f59989f-fde4-11f1-81e7-da24d6dfa37e}
+device                  partition=G:
+path                    \Windows\system32\winload.efi
+description             Windows 8.1
+locale                  zh-CN
+inherit                 {bootloadersettings}
+testsigning             Yes
+isolatedcontext         Yes
+allowedinmemorysettings 0x15000075
+osdevice                partition=G:
+systemroot              \Windows
+resumeobject            {4f59989e-fde4-11f1-81e7-da24d6dfa37e}
+nx                      OptIn
+bootmenupolicy          Legacy
+
+Windows Boot Loader
+-------------------
+identifier              {71f0568b-fdaa-11f1-9ed3-9979b9f3bc97}
+device                  ramdisk=[H:]\Recovery\71f0568b-fdaa-11f1-9ed3-9979b9f3bc97\Winre.wim,{71f0568c-fdaa-11f1-9ed3-9979b9f3bc97}
+path                    \windows\system32\winload.efi
+description             Windows Recovery Environment
+inherit                 {bootloadersettings}
+osdevice                ramdisk=[H:]\Recovery\71f0568b-fdaa-11f1-9ed3-9979b9f3bc97\Winre.wim,{71f0568c-fdaa-11f1-9ed3-9979b9f3bc97}
+systemroot              \windows
+nx                      OptIn
+winpe                   Yes
+
+Windows Boot Loader
+-------------------
+identifier              {8e7b69ec-637b-43fe-aebb-ecc41bd5536e}
+device                  partition=H:
+path                    \Windows\system32\winload.efi
+description             Windows 7 (CSM)
+locale                  en-US
+inherit                 {bootloadersettings}
+                        {globalsettings}
+testsigning             Yes
+osdevice                partition=H:
+systemroot              \Windows
+resumeobject            {e6a4cfd5-20f5-4004-a09a-be3d11544e47}
+bootmenupolicy          Legacy
+
+Windows Boot Loader
+-------------------
+identifier              {a8668c6a-fdf3-11f1-8253-002b672c3503}
+device                  vhd=[D:]\2016ltsb.vhdx
+path                    \Windows\system32\winload.efi
+description             Windows 10
+locale                  zh-CN
+inherit                 {bootloadersettings}
+testsigning             Yes
+isolatedcontext         Yes
+allowedinmemorysettings 0x15000075
+osdevice                vhd=[D:]\2016ltsb.vhdx
+systemroot              \Windows
+resumeobject            {a8668c69-fdf3-11f1-8253-002b672c3503}
+nx                      OptIn
+bootmenupolicy          Legacy
+
+Resume from Hibernate
+---------------------
+identifier              {0cc62746-fda3-11f1-b22b-fc9e78a7dc54}
+device                  partition=C:
+path                    \Windows\system32\winresume.efi
+description             Windows Resume Application
+locale                  zh-CN
+inherit                 {resumeloadersettings}
+isolatedcontext         Yes
+allowedinmemorysettings 0x15000075
+filedevice              partition=C:
+custom:21000026         partition=C:
+filepath                \hiberfil.sys
+bootmenupolicy          Standard
+debugoptionenabled      No
+
+Resume from Hibernate
+---------------------
+identifier              {2b78cae0-fda9-11f1-a92c-9dae60de8a73}
+device                  partition=H:
+path                    \Windows\system32\winresume.efi
+description             Windows Resume Application
+locale                  zh-CN
+inherit                 {resumeloadersettings}
+filepath                \hiberfil.sys
+
+Resume from Hibernate
+---------------------
+identifier              {4f59989e-fde4-11f1-81e7-da24d6dfa37e}
+device                  partition=G:
+path                    \Windows\system32\winresume.efi
+description             Windows Resume Application
+locale                  zh-CN
+inherit                 {resumeloadersettings}
+isolatedcontext         Yes
+allowedinmemorysettings 0x15000075
+filedevice              partition=G:
+filepath                \hiberfil.sys
+bootmenupolicy          Standard
+debugoptionenabled      No
+
+Resume from Hibernate
+---------------------
+identifier              {54fa033f-fdf3-11f1-8253-002b672c3503}
+device                  unknown
+path                    \Windows\system32\winresume.efi
+description             Windows Resume Application
+locale                  zh-CN
+inherit                 {resumeloadersettings}
+isolatedcontext         Yes
+allowedinmemorysettings 0x15000075
+filepath                \hiberfil.sys
+bootmenupolicy          Standard
+
+Resume from Hibernate
+---------------------
+identifier              {682fe984-fda4-11f1-93cc-bfa945b85ff6}
+device                  unknown
+path                    \Windows\system32\winresume.efi
+description             Windows Resume Application
+locale                  zh-CN
+inherit                 {resumeloadersettings}
+filepath                \hiberfil.sys
+
+Resume from Hibernate
+---------------------
+identifier              {71f05689-fdaa-11f1-9ed3-9979b9f3bc97}
+device                  partition=H:
+path                    \Windows\system32\winresume.efi
+description             Windows Resume Application
+locale                  zh-CN
+inherit                 {resumeloadersettings}
+filedevice              partition=H:
+filepath                \hiberfil.sys
+debugoptionenabled      No
+
+Resume from Hibernate
+---------------------
+identifier              {926018ef-fde3-11f1-b0ee-002b672c3503}
+device                  unknown
+path                    \Windows\system32\winresume.efi
+description             Windows Resume Application
+locale                  zh-CN
+inherit                 {resumeloadersettings}
+isolatedcontext         Yes
+allowedinmemorysettings 0x15000075
+filepath                \hiberfil.sys
+bootmenupolicy          Standard
+
+Resume from Hibernate
+---------------------
+identifier              {a8668c69-fdf3-11f1-8253-002b672c3503}
+device                  vhd=[D:]\2016ltsb.vhdx
+path                    \Windows\system32\winresume.efi
+description             Windows Resume Application
+locale                  zh-CN
+inherit                 {resumeloadersettings}
+isolatedcontext         Yes
+allowedinmemorysettings 0x15000075
+filedevice              vhd=[D:]\2016ltsb.vhdx
+filepath                \hiberfil.sys
+bootmenupolicy          Standard
+debugoptionenabled      No
+custom:26000024         No
+
+Resume from Hibernate
+---------------------
+identifier              {e6a4cfd5-20f5-4004-a09a-be3d11544e47}
+device                  boot
+path                    \Windows\system32\winresume.efi
+description             Windows Resume Application
+locale                  en-US
+inherit                 {resumeloadersettings}
+filedevice              boot
+filepath                \hiberfil.sys
+pae                     No
+debugoptionenabled      No
+
+Windows Memory Tester
+---------------------
+identifier              {memdiag}
+device                  partition=S:
+path                    \EFI\Microsoft\Boot\memtest.efi
+description             Windows 内存诊断
+locale                  zh-CN
+inherit                 {globalsettings}
+badmemoryaccess         Yes
+
+EMS Settings
+------------
+identifier              {emssettings}
+bootems                 No
+
+Debugger Settings
+-----------------
+identifier              {dbgsettings}
+debugtype               Serial
+debugport               1
+baudrate                115200
+
+RAM Defects
+-----------
+identifier              {badmemory}
+
+Global Settings
+---------------
+identifier              {globalsettings}
+inherit                 {dbgsettings}
+                        {emssettings}
+                        {badmemory}
+
+Boot Loader Settings
+--------------------
+identifier              {bootloadersettings}
+inherit                 {globalsettings}
+                        {hypervisorsettings}
+bootstatuspolicy        IgnoreAllFailures
+
+Hypervisor Settings
+-------------------
+identifier              {hypervisorsettings}
+hypervisordebugtype     Serial
+hypervisordebugport     1
+hypervisorbaudrate      115200
+
+Resume Loader Settings
+----------------------
+identifier              {resumeloadersettings}
+inherit                 {globalsettings}
+
+Device options
+--------------
+identifier              {71f0568c-fdaa-11f1-9ed3-9979b9f3bc97}
+description             Ramdisk Options
+ramdisksdidevice        partition=H:
+ramdisksdipath          \Recovery\71f0568b-fdaa-11f1-9ed3-9979b9f3bc97\boot.sdi

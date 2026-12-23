@@ -25,6 +25,8 @@
 - E3：换其他分支（如 472.12/473.81 或 dartraiden 重签名包）——必须先查作者说明再试。
 - E4：检查 CSM/Discrete 组合下的 Device 状态差异，记录同一驱动。
 - E5：若 Code 43 消失但外接仍不枚举 → 转向显示拓扑/驱动输出端（不归因 Vega7）。
+- **E-W81-OPT（12-23 17:50 已落盘，待重启）**：475.14 nvlai 的 `NTamd64.6.3` 走 **Section018（MSHybrid）**（`NvSupportMSHybrid=1` + `EnableMsHybrid=1`，无 nvpciflt），6.1 才走 **Section019（Optimus）**；已按 Win7 安装态给 G: 补 `Services\nvpciflt`(Start0)、`Class\{4532C9EB...}`、1022:1633 桥 `UpperFilters=nvpciflt`、`nvpciflt.sys`（42,536 B / 76f8a08d…），删 class0000 `EnableMsHybrid`、`InfSection→Section019`；备份 `G-SYSTEM-backup-20261223-before-optimus.bin`。
+- **驱动文件核对（18:3x）**：G: 当前 `nvlddmkm.sys` = 37,172,648 B / `b4fa31c2…` / UnknownError / CN=Riolin Limited，与 nvlai 原包（37,177,912 B / `0d26db0c…` Valid）和 dartraiden（37,177,760 B / `520de39b…`）都不同 → 来源待查（记录在冲突清单）。
 
 ## T2（P1）— Win8.1：AMD Renoir Vega 7（1002:1636）驱动可行性
 
@@ -46,14 +48,16 @@
 3. 变量：CSM 开/关；驱动版本（475.14 等）；BIOS GPU 模式。
 4. 搜其他 R7000 / Renoir+GTX1650 的 Win7 Discrete 案例；记录 eDP 输出初始化/ GOP/VBIOS 行为。
 5. 禁止将 Hybrid 下内屏正常当成 Discrete eDP 正常。
+6. **E-W7-DESK（12-23 18:05 已备好，待重启）**：假设 Discrete 无 iGPU 时 Section019（Optimus 节）不点内屏 → 已把 dartraiden 475.14 `nv_dispi` 桌面节（INF 加 `1F99.3A43→Section186` 四行）复制到 `H:\NVIDIA-475.14-desktop`（1.53 GB），H: SOFTWARE RunOnce 加 `NVIDIA475DesktopInstall = H:\NVIDIA-475.14-desktop\setup.exe -s -clean -noreboot`。
+7. **残留线索**：H: 仍有 UefiSeven 时代 `u7gop.sys`/`u7kbd.sys`（Start=0 服务）+ `ntbtlog.txt` 里 u7gop 加载 19 次（12-22 16:58）→ 是否影响 Discrete eDP 待验证（暂不动）。
 
 ## T4（P2）— Win7：no-CSM 启动链（两个魔改 EFI）+ ACPI/存储复核
 
-**已知**：当前 Win7 走西数盘独立 ESP（I:），bootmgfw.efi/bootx64.efi = 811,520 B（11.1.7601.27515），.bak = Win11 原版；用户称关 CSM 可启动。
+**已知（12-23 18:1x 核对）**：当前 Win7 走西数盘独立 ESP（I:）的 **魔改 EFI**：`bootmgfw.efi`/`bootx64.efi` = 811,520 B（字节相同，SHA-256 `f87ea036…`，11.1.7601.27515，**NotSigned**，PE security dir 0），.bak = Win11 原版；**用户确认：关 CSM 的启动就是这个魔改 EFI，不是 UefiSeven**（S:/I: 无 UefiSeven 文件/条目）。与 H: 自带 `Windows\Boot\EFI\bootmgfw.efi`（745,392 B，6.1.7600.16385，Valid）不同。文件与 BCD 枚举已归档 `boot/efi/win7-esp/`。
 
 **步骤**
 1. 计算并记录两个 EFI 文件与 .bak 的 SHA-256（见 `docs/bios-uefi-csm.md`）。
-2. 确认来源：是否 Win7 原版 bootmgfw、是否修改过、与 UefiSeven/Quibble 的关系。
+2. 确认来源：是否 Win7 原版 bootmgfw、是否修改过、与 UefiSeven/Quibble 的关系。（18:1x：已确认不是 UefiSeven/Quibble；与 H: 自带 bootmgfw 不同版/不同大小；确切补丁点仍待反汇编）
 3. 记录 BIOS 设置：CSM、Secure Boot、Boot Mode、Hybrid/Discrete。
 4. 设计回退：.bak 复制回即可恢复 Win11 启动链。
 5. ACPI：保留 acpi.sys 24056 备份/恢复；0x7B：核对 NVMe 驱动与 CDD。
@@ -62,7 +66,9 @@
 
 **Win7 已知（历史会话）**：Canonkong 24.20.2.1（Netwtw10）+ KMDF-NDIS-WDI；WLAN 日志 8002 / ReasonCode 163851（0x2800B）。之后改了 WirelessMode=63、ChannelMaskBand52/52J=0xFFFFFFFF（待验证）。蓝牙：BTHUSB Event 17；已注入 Intel BT 22.120.0.3（ibtusb.inf，oem28），待验证。
 
-**Win8.1 新问题**：用户 2026-12-23 报告“网卡驱动是坏的”。需先采集设备管理器错误码与 System 日志。
+**Win8.1 网卡（12-23 已定位并落盘修复，待重启）**：根因 Confirmed —— `wdiwifi.sys` 缺失 + 旧 `ndis.sys` 无 WDI 导出 + KMDF 1.13 对 1.15 不匹配（Netwtw10 0xC000026C/0x27、ibtusb 0x25）。修复：`ndis.sys` 10.0.9926.0、`WdiWiFi.sys` 10.0.19041.488、KMDF 1.31 套件（Wdf01000/WdfLdr/WppRecorder/SleepStudyHelper）→ `G:\Windows\System32\drivers\`；新 ndis 缺 `NdisIMVBusDeviceUpdate` → `NdisImPlatform` Start 3→4；312 个驱动 + DriverStore 468 个 .sys 导入扫描 0 缺。备份 `G:\WDI-Backup-20261223`、`G:\WDF-Backup-20261223`、`G-SYSTEM-backup-20261223.bin`。
+
+**Win7 外设（12-23 已落盘修复，待重启）**：Wi-Fi `WirelessMode=63`、52 频段掩码 `0xFFFFFFFF`（ControlSet001+002）；蓝牙根因 Confirmed（ibtusb.inf catalog 0x80096002 → 退回 bth.inf）→ 设备键 `ConfigFlags=0`/`Service=BTHUSB`/`LowerFilters=['ibtusb']`（双 ControlSet）、`ibtusb.sys` 复制到 drivers、服务 ImagePath 修正、USERTrust/Sectigo 证书链；备份 `H-SYSTEM-backup-before-btfix.bin`。
 
 **步骤**
 1. 先 Win8.1：确认是 Wi-Fi 还是有线（Realtek）坏；设备状态/Code；DriverStore 版本。
@@ -79,6 +85,9 @@
 - 已读文档：54 个 INF 修改、3 处 nvlddmkm.sys 补丁、test-signing 证书、Code 52 修复脚本。
 - 任务：在 R7000 的 Win10 LTSB 2016 VHDX（`D:\2016ltsb.vhdx`）里确认：驱动安装成功、无 Code 52、显示输出与硬件加速、是否影响 CSM/Discrete。
 - 注意：修改后的 nvlddmkm.sys 失去 NVIDIA 原签名，必须 testsigning 或禁用签名强制；Secure Boot 关闭。
+- **12-23 进展**：13:39 启动（3085 已放宽签名）仍 Basic Display、NvAPI -6、无 219/3004/3033；静态导入闭包对 1607 ntoskrnl 10.0.14393.2273 / HAL 0 缺失（不导入 dxgkrnl.sys）→ 运行时兼容检查/显示初始化问题。`D:\2016ltsb.vhdx` 无 PowerShell → RunOnce 改 `cmd /c "C:\NVIDIA\verify-win10-gpu.cmd"`；`Services\nvlddmkm\ImagePath` 已改指 DriverStore 副本（备份 `J-SYSTEM-backup-20261223-before-imagepath.bin`）。
+- **公开先例（Probable）**：MDL LTSB 2016 page 72（davevid468 / James Bond 007）556.12 在 1507/1607 LTSB 物理显示输出 + 硬件加速，均用 Legacy/CSM；canonkong 537.58 mod / 472.12+mod 成功；560.70+ 仅 headless。
+- **Plan B**：537.58 DCH 仅改 INF（lightdev0/NVIDIA-DCH-Win10-v1607，GTX 970 + LTSB 2016 实测）或 canonkong 537.58 mod。
 
 ## 实验记录格式（统一）
 

@@ -19,7 +19,8 @@
 【目标配置 — 用户 18:02 明确，唯一验收标准】
   三套系统最终都要在「独显直连(Discrete) + CSM 关（纯 UEFI）」下：内屏 + 外屏 都亮。
   Hybrid + CSM 开 只是旧临时态，不算完成。
-  本轮 Win8.1 已落盘 E-W81-OPT（见 02 指引）：请按 独显直连 + CSM 关 启动 8.1；若黑屏长按电源回 Win11 报告。
+  本轮已落盘：Win8.1 E-W81-OPT（见 02 指引）、Win7 E-W7-DESK（H:\NVIDIA-475.14-desktop + RunOnce 自动装桌面节，见 03 指引）、Win10 556.12 ImagePath→DriverStore。
+  Win7 的 CSM 关启动 = Win7 ESP（I:）上的魔改 EFI（不是 UefiSeven）；可直接按 独显直连 + CSM 关 启动三套系统；若黑屏长按电源回 Win11 报告。
 
 三份验收报告（登录后自动生成；没生成时按对应指引里的“手动运行”再跑一次）：
   Win10 : C:\Users\Administrator\verify-win10-gpu.txt   （盘上路径 J:\Users\Administrator\verify-win10-gpu.txt）

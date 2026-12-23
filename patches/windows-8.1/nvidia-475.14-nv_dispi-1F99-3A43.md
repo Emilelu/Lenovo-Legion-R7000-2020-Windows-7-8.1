@@ -12,3 +12,5 @@
 - 状态：**未解决**（Win8.1 仍 Code 43 / 外接不枚举；INF 匹配≠驱动工作）。
 - 当前实盘（2026-12-23）G: 的 NVIDIA 包是 nvlai.inf 30.0.14.7514（oem2），不是 nv_dispi；两者都曾在历史中出现。
 - 不要重复 Canonkong 475.14 内核补丁（已证实无效）。
+- **12-23 新线索（E-W81-OPT）**：G: 实装用 nvlai（`NTamd64.6.3`→Section018 MSHybrid，EnableMsHybrid=1、无 nvpciflt），而 Win7 的 `NTamd64.6.1`→Section019（Optimus：NVSupportOptimus=1、NVBusUpperFilter=nvpciflt、带 nvpciflt.sys、无 EnableMsHybrid）。已按 Win7 的 Optimus 安装态给 G: 补 nvpciflt 服务/桥 UpperFilters/class、删 EnableMsHybrid、InfSection→Section019（备份 `G-SYSTEM-backup-20261223-before-optimus.bin`），待重启验证。
+- **驱动文件核对**：G: `nvlddmkm.sys` = 37,172,648 B / sha256 `b4fa31c2…` / UnknownError / CN=Riolin Limited —— 与 nvlai 原包（37,177,912 B / `0d26db0c…` Valid）及 dartraiden 包（37,177,760 B / `520de39b…` / CN=Atheros）都不同，来源 Unverified。`nvpciflt.sys` = 42,536 B / `76f8a08d…` Valid NVIDIA。

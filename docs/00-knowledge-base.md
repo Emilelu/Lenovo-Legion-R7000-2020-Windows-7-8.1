@@ -43,8 +43,8 @@
 
 - BIOS：EUCN41WW，Hybrid/Discrete 模式，CSM 开关。
 - **Disk0 SK Hynix ESP（S:）**：Windows 11 的 BCD，条目：Windows 11（C:）、Windows 8.1（G:）、Windows 10（`D:\2016ltsb.vhdx`）；`bootmgfw.efi` 为 2,855,368 B 原版（SHA-256 d8ee3eb9…）。
-- **Disk1 WD SN570 独立 ESP（I:，262MB）**：Windows 7 专用。`I:\EFI\Microsoft\Boot\bootmgfw.efi` 与 `I:\EFI\Boot\bootx64.efi` 为 811,520 B，版本 11.1.7601.27515（Win7 boot manager）；同名 `.bak` 为 2,855,368 B 的 Win11 boot manager。用户报告：**替换这两个文件后，关闭 CSM 仍能启动 Win7**。来源/修改内容未确认 → Unverified。
-- 历史会话中尝试过 UefiSeven-Next / UltraWinEFI / Quibble / CSM 相关 shim；结论是：UefiSeven-Next 作为 bootmgfw 时 CSM 开会卡 Legion logo，仅适合 no-CSM；后来恢复原版 bootmgfw。该记录作为背景，当前 Win7 的 no-CSM 启动由上述两个 Win7 bootmgfw 文件负责。
+- **Disk1 WD SN570 独立 ESP（I:，262MB）**：Windows 7 专用。`I:\EFI\Microsoft\Boot\bootmgfw.efi` 与 `I:\EFI\Boot\bootx64.efi` 为 811,520 B（字节相同，SHA-256 `f87ea036…`），版本 11.1.7601.27515（win7sp1_ldr_escrow.241212-0631，Microsoft Boot Manager，**NotSigned**，PE security dir 0）；同名 `.bak` 为 2,855,368 B 的 Win11 boot manager（Valid）。**用户确认（12-23 18:1x）：Win7 关 CSM 的启动就是 I: 这两个魔改 EFI，不是 UefiSeven。** 已归档 `boot/efi/win7-esp/`。来源/改点未确认 → Unverified。
+- 历史会话中尝试过 UefiSeven-Next / UltraWinEFI / Quibble / CSM 相关 shim；UefiSeven-Next 作为 bootmgfw 时 CSM 开会卡 Legion logo，后来回滚。**现状（18:1x 实盘）：S:/I: 无 UefiSeven 文件或 BCD 条目，UefiSeven 不在当前启动链；当前 Win7 的 no-CSM 启动由上述 I: 两个 Win7 bootmgfw 负责（用户确认）**。仅 H: 残留 `u7gop.sys`/`u7kbd.sys`（11,704 / 12,216 B，Valid）与 Start=0 服务（历史遗留；ntbtlog 里 u7gop 曾加载 19 次；是否影响 Discrete 内屏待验）。
 
 ## 4. 各 OS 驱动状态
 
@@ -59,17 +59,17 @@
 
 **未解决**
 - **Discrete 内屏黑**（外屏正常）— 见研究任务 3。
-- no-CSM 的“两个魔改 EFI”来源/可复现性未确认。
+- no-CSM 的“两个魔改 EFI”（I:，811,520 B / 11.1.7601.27515 / NotSigned）来源与改点未确认（已归档 `boot/efi/win7-esp/`）。
 
-**外设（历史会话，未定案）**
-- AX200 Wi-Fi：Canonkong 24.20.2.1（Netwtw10）+ KMDF-NDIS-WDI 已注入；WLAN 日志 11000→11010→11001→8002，ReasonCode 163851（0x2800B，The specific network is not available）。后改 WirelessMode 63、ChannelMaskBand52 0xFFFFFFFF（待测）。
-- 蓝牙：曾注入 Intel BT 22.120.0.3（ibtusb.inf，oem28，USB\VID_8087&PID_0029）；原 BTHUSB Event 17 failed。结果未确认。
+**外设（12-23 修复已落盘，待重启验证）**
+- AX200 Wi-Fi：Canonkong 24.20.2.1（Netwtw10）+ KMDF-NDIS-WDI；原 WLAN 11000→11010→11001→8002 / ReasonCode 163851（0x2800B）。12-23 改 `WirelessMode=63`、`ChannelMaskBand52/52J=0xFFFFFFFF`（ControlSet001+002，已回读确认）。待重启看 `netsh wlan show drivers` 与连接。
+- 蓝牙：Intel BT 22.120.0.3（ibtusb.inf，oem28，USB\VID_8087&PID_0029）；原退回 bth.inf 的 BTHUSB（Event 17 failed）。12-23 根因 Confirmed（setupapi 22:30 ibtusb.inf catalog 0x80096002）→ 设备键 `ConfigFlags=0`、`Service=BTHUSB`、`LowerFilters=['ibtusb']`（ControlSet001+002）、`ibtusb.sys`（1,085,008 B）从 System32\unknown 复制到 drivers、`ibtusb` 服务 ImagePath 修正、导入 USERTrust Root + Sectigo CA/TSA 证书链（thumbprint 2B8F1B57… / 94C95DA1… / 02D65B95…）；318 个 .sys 导入 0 缺。备份 `D:\Files\System\BIOS Rescue\H-SYSTEM-backup-before-btfix.bin`。待重启验证。RunOnce `VerifyWiFiBT` → `C:\Users\Administrator\verify-win7.txt`。
 
 ### 4.2 Windows 8.1 x64（G:，6.3.9600.22221）
 
 **交接文档记录（2026-12-23）**
 - AMD Vega 7：无驱动，Microsoft Basic Display Adapter，内屏正常；未找到用户实测确认的 Win8.1 Renoir 1002:1636 方案。注意 Fix4 是 Win7 方案，不要直接认定 Win8.1 可用；Canonkong B25 不是 Renoir。
-- NVIDIA：使用 475.14 包，仅改 `nv_dispi.inf` 添加 GTX 1650 Mobile 硬件 ID；30.0.14.7514；nvlddmkm.sys 原版未替换。属于社区 INF 强配，不是官方支持。
+- NVIDIA：交接文档写的是 475.14 包仅改 `nv_dispi.inf`、nvlddmkm.sys 原版；**实盘（12-23 18:3x）G: 当前是 nvlai.inf（oem2）+ nvlddmkm.sys 37,172,648 B / SHA-256 `b4fa31c2…` / UnknownError / 签名者 CN=Riolin Limited（非 NVIDIA 原签，也非 nvlai 原包 37,177,912 B / `0d26db0c…` Valid，也非 dartraiden 37,177,760 B / `520de39b…`）→ 来源 Unverified**；nvpciflt.sys 42,536 B / `76f8a08d…` Valid。属于社区 INF 强配，不是官方支持。
 - 测试矩阵：
   - Hybrid：内屏正常，HDMI/DP 均无法检测外屏，设备管理器正常（GTX 1650 无显示器连接，PhysX 拓扑仅内屏挂 Basic Display）。
   - Discrete + CSM 开：外屏能进完整 Windows 桌面，内屏黑，GTX 1650 报 **Code 43**，只有 1 个显示器，Win+P 无选项。
@@ -81,15 +81,16 @@
 - DriverStore 有：`nvlai.inf` 30.0.14.7514（oem2，NVIDIA）、`nvhda.inf` 1.3.38.60（oem3）、`c7372507.inf` 27.20.20911.1001（oem10，AMD）、`netwtw08.inf` 22.150.0.3（oem4）、`ibtusb.inf` 22.120.0.3（oem5）等。
 - 显示类键：`{4d36e968...}\0000` = oem2.inf / NVIDIA GeForce GTX 1650 / 30.0.14.7514；`\0001` = oem10.inf / AMD Radeon(TM) Graphics / 27.20.20911.1001。
 - **与交接文档冲突**：文档说 Win8.1 无 AMD 驱动 / NVIDIA 仅改 nv_dispi.inf；实盘是 c7372507 与 nvlai 都在。处理见 `01-conflicts-and-gaps.md`。
-- **用户最新报告（2026-12-23）**：8.1 现在网卡驱动是坏的。
-  - 实盘诊断（12-23）：设备 Service=`Netwtw10`、Netwtw10.sys 存在；但 **`G:\Windows\System32\drivers\wdiwifi.sys` 缺失**（服务 wdiwifi 存在）→ 很可能是 WDI 回移植文件没装/丢失。详见 `windows-8.1-installation.md`。
+- **用户报告（2026-12-23）**：8.1 现在网卡驱动是坏的。
+  - 实盘诊断（12-23）：设备 Service=`Netwtw10`、Netwtw10.sys 存在；但 **`G:\Windows\System32\drivers\wdiwifi.sys` 缺失**（服务 wdiwifi 存在）→ 根因 Confirmed：`wdiwifi.sys` 缺失 + 旧 ndis 无 WDI 导出 + KMDF 1.13/1.15 不匹配。已落盘修复：ndis.sys 10.0.9926.0、WdiWiFi.sys 10.0.19041.488、KMDF 1.31 套件（Wdf01000 830,024 / WdfLdr 61,512 / WppRecorder 46,152 / SleepStudyHelper 40,520），NdisImPlatform Start 3→4；备份 `G:\WDI-Backup-20261223`、`G:\WDF-Backup-20261223`、`D:\Files\System\BIOS Rescue\G-SYSTEM-backup-20261223.bin`。待重启验证。详见 `windows-8.1-installation.md`。
 
 ### 4.3 Windows 10 LTSB 2016（1607，`D:\2016ltsb.vhdx`）
 
 - BCD 条目：`{a8668c6a-fdf3-11f1-8253-002b672c3503}`，device/osdevice `vhd=[D:]\2016ltsb.vhdx`，testsigning Yes。
 - NVIDIA 556.12 回移植（Guru3D 帖，dabvblov_153）：目标 1507–1709，GTX 900–RTX 40；包含 54 个 INF 修改、3 处 nvlddmkm.sys 字节补丁、测试签名 + Code 52 修复。完整摘要见 `docs/windows-10-ltsb-2016-nvidia-55612-backport.md` 与 `docs/sources/nvidia-556.12-backport-session-summary.md`。
 - 在 R7000 上 **Unverified**。
-- **用户最新观测（2026-12-23）**：Win10 设备管理器显示正常，但“显示高级设置”仍显示 **基本显示适配器**，不能调亮度/分辨率，**没有 NVIDIA 控制面板** → 该回移植尚未真正接管显示（见 `windows-10-ltsb-2016-nvidia-55612-backport.md`）。
+- **用户观测（2026-12-23 下午）**：Win10 设备管理器显示正常，但“显示高级设置”仍显示 **基本显示适配器**，不能调亮度/分辨率，**没有 NVIDIA 控制面板** → 该回移植尚未真正接管显示（见 `windows-10-ltsb-2016-nvidia-55612-backport.md`）。
+- 12-23 傍晚核对（Confirmed）：13:39 启动有 CodeIntegrity 3085（签名强制已放宽），无 3004/3033/219；`Control\Video` 仅 BasicDisplay、`GraphicsDrivers\Configuration` 内屏挂 1414:008D Basic Display、`NvProfileUpdaterPlugin` 每分钟 `NvAPI_Initialize -6` → nvlddmkm 未完成显示初始化。`D:\2016ltsb.vhdx` 内**无 powershell.exe** → RunOnce 已改 `cmd /c "C:\NVIDIA\verify-win10-gpu.cmd"`；`Services\nvlddmkm\ImagePath` 已改指 DriverStore 副本 `nvlti.inf_amd64_f19e518817d43ac1\nvlddmkm.sys`；导入闭包对 1607 ntoskrnl 10.0.14393.2273/HAL 0 缺失（不导入 dxgkrnl.sys）。MDL 先例：556.12 在 1507/1607 LTSB 成功（Legacy/CSM）；Plan B 537.58 DCH 仅改 INF（lightdev0）。备份 `J-SYSTEM-backup-20261223-before-imagepath.bin`。
 
 ## 5. 关键历史实验记录（摘要）
 
@@ -102,12 +103,25 @@
 | 12-22 | Win7 清 NVIDIA 残留 → iGPU Fix4 注入 → UefiSeven-Next | UefiSeven 在 CSM 开会卡 logo；CSM 关可用（仅 u7gop 帧缓冲） |
 | 12-22 | 8.1 用 dartraiden 475.14 + 改 nv_dispi | 之后用户删除 8.1 VHDX，结果未完成 |
 | 12-23 | 用户重装 8.1 到 G:、Win10 到 VHDX、Win7 独立 ESP 魔改 EFI | 当前布局（见上） |
+| 12-23 晚 | 8.1 E-W81-OPT / Win7 E-W7-DESK / Win10 ImagePath→DriverStore + cmd 验收 | 已落盘，待重启验证 |
+
+### 2026-12-23 傍晚增量（全部已落盘、待重启验证）
+
+- **目标配置（用户 18:02 明确）**：三套系统都要在 **独显直连 Discrete + CSM 关（纯 UEFI）** 下内屏 + 外屏都亮；Hybrid + CSM 开只是旧临时态。
+- **Win8.1 E-W81-OPT**：475.14 nvlai INF 给 8.1 用 `Section018`（MSHybrid：`NvSupportMSHybrid=1`、`EnableMsHybrid=1`、无 nvpciflt），给 Win7 用 `Section019`（Optimus：`NVSupportOptimus=1`、`NVBusUpperFilter=nvpciflt`、带 nvpciflt.sys、无 EnableMsHybrid）。已按 Win7 的 Optimus 安装态改 G:：删 class0000 `EnableMsHybrid`、`InfSection→Section019`、建 `Services\nvpciflt`(Start0) + `Class\{4532C9EB...}` + 桥 1022:1633 `UpperFilters=nvpciflt`、复制 `nvpciflt.sys`（42,536 B，sha256 76f8a08d…）；备份 `D:\Files\System\BIOS Rescue\G-SYSTEM-backup-20261223-before-optimus.bin`。
+- **Win8.1 验收脚本**：`verify-win81-netbt.ps1` 增加 GPU 快照（Win32_VideoController / class0000 InfSection+EnableMsHybrid / nvpciflt 服务 / 桥 UpperFilters / 屏幕数 / `iGPU VEN_1002:1636 present`）。
+- **Win7 E-W7-DESK**：把 dartraiden 475.14 `nv_dispi` 桌面节（inf 加 1F99.3A43→Section186 四行）复制到 `H:\NVIDIA-475.14-desktop`（1.53 GB），H: SOFTWARE RunOnce 加 `NVIDIA475DesktopInstall = H:\NVIDIA-475.14-desktop\setup.exe -s -clean -noreboot`。假设：Discrete 无 iGPU 时 Optimus 节不去点内屏，桌面节也许能把 dGPU 当普通桌面卡点内屏。验收脚本 `verify-win7-wifi-bt.ps1` 增加 GPU/mode 快照。
+- **Win10 LTSB 2016**：556.12 的 `Services\nvlddmkm\ImagePath` 已改指 DriverStore 副本 `\SystemRoot\System32\DriverStore\FileRepository\nvlti.inf_amd64_f19e518817d43ac1\nvlddmkm.sys`（同哈希 d96802d7…）；备份 `D:\Files\System\BIOS Rescue\J-SYSTEM-backup-20261223-before-imagepath.bin`。该 VHDX 没有 powershell.exe → RunOnce 改为 `cmd /c "C:\NVIDIA\verify-win10-gpu.cmd"`（删除依赖 PS 的 InstallNVCPL）。公开先例：MDL LTSB 2016 page 72，davevid468 / James Bond 007 在 1507/1607 LTSB 用 556.12 实现物理显示输出 + 硬件加速，且“只用 Legacy/CSM，不用 UEFI”；canonkong 537.58 mod / lightdev0 的 537.58 DCH 仅改 INF 作 Plan B。
+- **430.39 核对**：官方 Win7/8.1 包（desktop 与 notebook 同名文件 SHA-256 完全相同）的 `nvlai.inf`/`nv_dispi.inf` **不含 1F99、无 1650 字样**，只有桌面 1F82 → 不能直接当方案。
+- **Win7 EFI**：I: 的魔改 bootmgfw/bootx64（811,520 B）已归档 `boot/efi/win7-esp/`（含 I:/S: BCD 枚举）；H: `Windows\Boot\EFI\bootmgfw.efi` 是另一版（745,392 B，6.1.7600.16385，Valid）；S: BCD 有 `Windows 7 (CSM)` 条目 `{8e7b69ec…}`。H: 仍残留 u7gop/u7kbd（Start=0）。
 
 ## 6. 当前未解决问题（按优先级）
 
-1. Win8.1 GTX 1650 Code 43 / 外接显示器不枚举（P0）。
+1. Win8.1 GTX 1650 Code 43 / 外接显示器不枚举（P0）→ E-W81-OPT 已落盘待重启验证。
 2. Win8.1 Vega 7 是否有真可用驱动（文档与实盘矛盾，P1）。
-3. Win7 Discrete 内屏黑（P1）。
-4. Win7 no-CSM 魔改 EFI 来源与可复现性（P2）。
-5. Win8.1 网卡驱动损坏（用户 12-23 报告，P1/P2）。
-6. Win10 LTSB 2016 556.12 回移植在 R7000 上的验证（P1 新增线）。
+3. Win7 Discrete 内屏黑（P1）→ E-W7-DESK 已备好待重启验证。
+4. Win7 no-CSM 魔改 EFI 来源与可复现性（P2）→ 已归档 `boot/efi/win7-esp/`；非 UefiSeven；反汇编待做。
+5. Win8.1 网卡驱动损坏（用户 12-23 报告，P1/P2）→ 已定位 Confirmed 并落盘修复（wdiwifi/ndis/KMDF 1.31/NdisImPlatform），待重启验证。
+6. Win10 LTSB 2016 556.12 回移植在 R7000 上的验证（P1 新增线）→ ImagePath→DriverStore + cmd 验收已落盘待重启。
+7. Win7 Wi-Fi/蓝牙修复（WirelessMode 63 / 52 频段、ibtusb LowerFilters + 证书链）待重启验证。
+8. Win10 无 PowerShell（已改 cmd 验收）；MDL 先例用 Legacy/CSM → UEFI vs CSM 变量待评估（Plan B 537.58 DCH 仅改 INF）。

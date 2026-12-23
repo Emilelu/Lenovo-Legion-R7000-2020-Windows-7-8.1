@@ -13,7 +13,7 @@
 | AX200 Win7/8.1 | Win-Raid 35111、Wuyou 448278、Intel 000005602（官方只支持 Win10/11） | 只有第三方 WDI 回移植路线 |
 | NVMe Win7 替代 | RDC nvmewin 3.6 — https://github.com/Retro-Driver-Consortium/rdc-nvmewin | 备用；当前 Win7 用 IaNVMe/stornvme 方案 |
 | Win7/8.1 NVIDIA 签名 | dartraiden/NVIDIA-WIn7-Win8-Signed-Driver — https://github.com/dartraiden/NVIDIA-WIn7-Win8-Signed-Driver | 475.14 签名补丁包，作备选（未在 R7000 验证） |
-| 纯 UEFI Win7 | UefiSeven-Next — https://github.com/hot-YUser/uefiseven-next | 作为 no-CSM 备选；CSM 开时不兼容（历史） |
+| 纯 UEFI Win7 | UefiSeven-Next — https://github.com/hot-YUser/uefiseven-next | 历史尝试；已回滚，不在当前启动链（当前 Win7 CSM 关 = I: 魔改 bootmgfw，见 `boot/efi/win7-esp/`） |
 
 
 ## 17:30–17:50 第二轮网络检索（未解显示问题）
@@ -34,7 +34,7 @@
 - Section019/020（Win7/8）: NVSupportOptimus=1、NVOptimusHCloneDisabled=1、NVBusUpperFilter=nvpciflt、CopyFiles nv_sysDrivers_copyfiles__01 含 nvpciflt.sys、AddService nvpciflt；nv_miscBase_addreg__03 无 EnableMsHybrid。
 - 实盘对照：Win7 H: class0002 InfSection=Section019 + Services\nvpciflt(Start0) + Enum\PCI\1022:1633\...\UpperFilters=nvpciflt + Class{4532C9EB...}=nvpciflt + SOFTWARE\...\Global\CoProcManager；Win8.1 G: class0000 InfSection=Section018、EnableMsHybrid=1，无 nvpciflt 服务/文件（仅 DriverStore 有）/UpperFilters。
 - 假设（Probable）：Win8.1 走 MSHybrid 节，本机 iGPU 是 Win7 改版驱动（非 WDDM1.3 合格）→ Hybrid 下外接不枚举；Discrete 无 iGPU 时 EnableMsHybrid=1 初始化失败 → Code 43。
-- 已落盘 E-W81-OPT（见 windows-8.1-installation.md 17:5x）：按 Win7 的 Section019 安装态补齐 G:，待下次 Win8.1 启动（Hybrid）验证。
+- 已落盘 E-W81-OPT（见 windows-8.1-installation.md 17:5x）：按 Win7 的 Section019 安装态补齐 G:；18:02 用户明确目标配置 = Discrete + CSM 关，待按该配置重启验证。
 - 其它未试候选：NVIDIA 430.39 是 2019-04 首个宣布支持 GTX 1650 notebook 的 Win7/8.1 驱动（NVIDIA 驱动页 146341）；472.12 标准版是 1607 上被点名可用的 r472 最后版本。
 
 ### 其余

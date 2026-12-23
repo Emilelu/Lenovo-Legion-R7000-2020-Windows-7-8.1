@@ -34,7 +34,7 @@
 
 - 取 nvlddmkm / Display / Kernel-PnP / setupapi.dev.log 证据。
 - 核实 AMD c7372507 在 Win8.1 的实际状态（是否工作）。
-- 查“网卡驱动是坏的”。
+- ~~查“网卡驱动是坏的”~~ → 已定位并落盘修复（见下节），待重启验证。
 
 ## 网卡问题诊断（2026-12-23 实盘，只读）
 
@@ -82,7 +82,7 @@
 
 ### 验收前置（BIOS）
 
-- Win8.1 的 GTX 1650 Code 43 仍未解决（T1/P0）。`Discrete + CSM 关` 进 8.1 必黑屏；验收网卡/蓝牙请用此前实测可进桌面的组合：Hybrid（内屏正常），或 Discrete + CSM 开（外屏亮）。网卡/蓝牙验证与显卡模式无关。
+- 目标配置（用户 18:02）：`Discrete + CSM 关`，内屏+外屏都亮。GTX 1650 Code 43 仍未解决（T1/P0）；E-W81-OPT 已落盘待验；网卡/蓝牙与显卡模式无关。
 
 ### 2026-12-23 17:0x — Code 43 证据补充（只读检查）
 
@@ -100,7 +100,7 @@
   - 新建 `ControlSet001\Control\Class\{4532C9EB-FEF9-43AC-83DA-D5DE1F9A2BFF}`：Class=nvpciflt, NoDisplayClass=1, NoUseClass=1。
   - 给 `ControlSet001\Enum\PCI\VEN_1022&DEV_1633&SUBSYS_382B17AA&REV_00\3&2411e6fe&0&09\UpperFilters` 设 REG_MULTI_SZ=`nvpciflt`。
   - 复制 `DriverStore\FileRepository\nvlai.inf...\nvpciflt.sys` → `G:\Windows\System32\drivers\nvpciflt.sys`（42,536 B，sha256 76f8a08d…）。
-- 待验证：重启 Win8.1（建议先 Hybrid）看外接是否枚举 / Discrete Code 43 是否消失。回滚：SYSTEM 备份覆盖回去 + 删 drivers\nvpciflt.sys。
+- 待验证：重启 Win8.1（目标配置 Discrete + CSM 关，18:02）看内屏/外接是否亮、Code 43 是否消失。回滚：SYSTEM 备份覆盖回去 + 删 drivers\nvpciflt.sys。
 
 ---
 
@@ -110,5 +110,17 @@
 - 用户原话：「win7是hybrid 开csm 内屏走核显才能亮 外屏也能走独显亮 我的需求是独显直连 且不开csm两个屏都能亮 win8.1和win10也要能这样」
 - 此前任何“先切 Hybrid / 或 Discrete+CSM 开”的指引只是临时定位手段，**不是验收标准**；已把 D:\ 四份指引改写为以该目标配置为准。
 - 对 Win8.1 E-W81-OPT 的验证：直接按 Discrete + CSM 关 试；若黑屏：长按电源回 Win11。
-- 对 Win7：CSM 关 走「UefiSeven Win7 no-CSM」菜单条目；看 Discrete 下双屏是否都亮、GTX 1650 是否正常。
+- 对 Win7：CSM 关启动 = Win7 ESP（I:）上的魔改 bootmgfw.efi（固件启动项 {3cff417e…} → partition=I:；**不是 UefiSeven**）；看 Discrete 下双屏是否都亮、GTX 1650 是否正常。
 - 对 Win10：VHDX 本来就是 UEFI 启动（CSM 无关）+ Discrete，本就在目标配置。
+
+
+## 2026-12-23 18:3x — 驱动文件/签名核对（只读，Confirmed）
+
+- `G:\Windows\System32\drivers\nvlddmkm.sys` = 37,172,648 B，SHA-256 `b4fa31c2429dbb0f5215e1406729cd28bbce6be83195e5bef3a5e58e00325550`，版本 30.0.14.7514；`Get-AuthenticodeSignature` = **UnknownError**，签名者 `CN=Riolin Limited`（不是 NVIDIA 原签）。
+- 同哈希也在 `G:\Windows\System32\DriverStore\FileRepository\nvlai.inf_amd64_02c58f39e8d25124\nvlddmkm.sys`。
+- 对照本地 475.14 包：
+  - `NVIDIA-475.14-Expanded-Display\nvlddmkm.sys` / `NVIDIA-475.14-Win7-expanded\Display.Driver\nvlddmkm.sys` = 37,177,912 B，SHA-256 `0d26db0c…`，Valid（CN=NVIDIA Corporation）→ 与 H: 当前相同，**G: 不是这一份**。
+  - `Win81-Drivers\01-GPU-NVIDIA-475.14\Extracted\Display.Driver\nvlddmkm.sy_` 用 `expand` 展开 = 37,177,912 B / `0d26db0c…` / Valid NVIDIA（同上）。
+  - `dartraiden-475.14\package\Display.Driver\nvlddmkm.sy_` 展开 = 37,177,760 B / `520de39b…`，UnknownError，签名者 `CN=Atheros Communications Inc.`（dartraiden 重签）→ 也不是 G: 当前。
+- `nvpciflt.sys`：G: 与 H: 均为 42,536 B，SHA-256 `76f8a08d…`，30.0.14.7514，Valid NVIDIA。
+- 结论：**G: 当前 nvlddmkm.sys 与 nvlai 原包 / dartraiden 包都不一致（Riolin Limited 重签）**，来源待确认（可能是历史 Canonkong/其它重签变体，Unverified）；已记哈希备查。

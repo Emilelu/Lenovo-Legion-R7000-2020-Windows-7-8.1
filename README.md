@@ -4,7 +4,7 @@ Lenovo Legion R7000 2020（平台 82B6，Ryzen 7 4800H + GTX 1650 Laptop）在 *
 
 > 状态标记（全仓库通用）：**Confirmed** = 本机真实硬件实测确认；**Probable** = 有外部证据/部分验证；**Unverified** = 只有理论推测或他人未复现的说法。不要把 Unverified 写成实测结论。
 >
-> 本仓库不重新分发闭源驱动二进制。只放文档、原始下载链接、SHA-256、补丁说明与安装脚本。原版文件在本地实验环境保留。
+> 本仓库不重新分发闭源驱动二进制；只放文档、原始下载链接、SHA-256、补丁说明与安装脚本。原版文件在本地实验环境保留（例外：`boot/efi/win7-esp/` 按用户要求存档本机 Win7 ESP 的魔改启动文件与 BCD 枚举，用于复现 CSM 关启动链）。
 
 ## 当前平台快照（2026-12-23）
 
@@ -27,11 +27,11 @@ Lenovo Legion R7000 2020（平台 82B6，Ryzen 7 4800H + GTX 1650 Laptop）在 *
 | Hybrid（混合） | AMD Vega 7 | NVIDIA GTX 1650 | NVIDIA GTX 1650 |
 | Discrete（独显直连） | NVIDIA GTX 1650 | NVIDIA GTX 1650 | NVIDIA GTX 1650 |
 
-**当前系统布局（2026-12-23 13:54 实盘检查）：**
+**当前系统布局（2026-12-23 18:1x 更新）：**
 
-- Disk 0 = SK Hynix HFS512GD9TNI（512 GB，GPT）：p1 ESP（S:）→ Windows 11 BCD，条目：Windows 11（C:）、Windows 8.1（G:）、Windows 10（`D:\2016ltsb.vhdx`）。S: 的 `bootmgfw.efi` 为 Win11 原版 2,855,368 B。
+- Disk 0 = SK Hynix HFS512GD9TNI（512 GB，GPT）：p1 ESP（S:）→ Windows 11 BCD，条目：Windows 11（C:）、Windows 10（`D:\2016ltsb.vhdx`）、Windows 8.1（G:）、`Windows 7 (CSM)`（`{8e7b69ec…}` → H:）。S: 的 `bootmgfw.efi` 为 Win11 原版 2,855,368 B。
 - Disk 1 = WD Blue SN570（500 GB，GPT）：p1 E: OPENCORE、p2 F: Exchange、p3 150 GB 未知、p4 G: WIN8.1（32.5 GB）、p5 I: WIN7-EFI（262 MB）、p6 H: WIN7（26.3 GB）。
-- Windows 7 走 **西数盘独立 ESP（I:）**：`I:\EFI\Microsoft\Boot\bootmgfw.efi` 与 `I:\EFI\Boot\bootx64.efi` 均为 811,520 B 的 Win7 boot manager（11.1.7601.27515），同目录有 2,855,368 B 的原版 Win11 boot manager 备份 `*.bak`。用户报告：替换这两个文件后 **关 CSM 也能启动 Win7**（魔改来源待确认，见 `docs/bios-uefi-csm.md`）。
+- Windows 7 走 **西数盘独立 ESP（I:）**：`I:\EFI\Microsoft\Boot\bootmgfw.efi` 与 `I:\EFI\Boot\bootx64.efi` 均为 811,520 B（字节相同，SHA-256 `f87ea036…`）的 Win7 boot manager（11.1.7601.27515，**NotSigned**，PE security dir 0），同目录有 2,855,368 B 的原版 Win11 boot manager 备份 `*.bak`。**用户确认 12-23：关 CSM 的启动就是 I: 这两个魔改 EFI，不是 UefiSeven**；文件与 I:/S: BCD 枚举已归档 `boot/efi/win7-esp/`（改点来源仍 Unverified，见 `docs/bios-uefi-csm.md`）。
 
 ## 目录
 
@@ -49,6 +49,8 @@ Lenovo Legion R7000 2020（平台 82B6，Ryzen 7 4800H + GTX 1650 Laptop）在 *
 - [docs/troubleshooting.md](docs/troubleshooting.md)
 - [docs/test-matrix.md](docs/test-matrix.md)
 - [docs/research-notes-2026-12-23.md](docs/research-notes-2026-12-23.md) — 网络检索记录
+- [docs/unsolved-research-2026-12-23.md](docs/unsolved-research-2026-12-23.md) — 未解显示问题调研与方案（E-W81-OPT / MDL 先例）
+- [docs/pending-reboot-2026-12-23-1805.md](docs/pending-reboot-2026-12-23-1805.md) — 待重启实验清单
 - [patches/](patches/) — 可复现修改说明（NVIDIA 475.14 INF、556.12 回移植、acpi.sys）
 - [docs/sources/handover-2026-12-23.md](docs/sources/handover-2026-12-23.md)
 - [docs/sources/nvidia-556.12-backport-session-summary.md](docs/sources/nvidia-556.12-backport-session-summary.md)
@@ -57,12 +59,13 @@ Lenovo Legion R7000 2020（平台 82B6，Ryzen 7 4800H + GTX 1650 Laptop）在 *
 - [scripts/](scripts/) — 采集硬件 ID / 驱动 / 日志的脚本；[scripts/verify-after-reboot/](scripts/verify-after-reboot/) — 三套系统重启后验收脚本（Win10 GPU / Win8.1 网卡蓝牙 / Win7 蓝牙 Wi-Fi）
 - [docs/manual-guides/](docs/manual-guides/) — 三套系统重启验收的手动操作指引（与 `D:\` 根目录的 4 份 txt 相同）
 - [references/](references/) — 上游项目与论坛讨论
+- [boot/efi/win7-esp/](boot/efi/win7-esp/) — Win7 ESP（I:）魔改 EFI 与 I:/S: BCD 枚举存档（CSM 关启动链，不是 UefiSeven）
 
 ## 一句话状态
 
-- **Windows 7**：Vega 7 Fix4 已实测（完整硬件加速）；Hybrid 下双显卡可工作并可扩展外屏；**Discrete 下内屏黑、外屏亮**；0xA5/0x7B 已解；no-CSM 依赖用户替换的魔改 EFI。**2026-12-23 追加修复（待重启验证）：Wi-Fi 63/全频段双 ControlSet；蓝牙改 `LowerFilters=ibtusb` + 补 USERTrust/Sectigo 证书链 + `ibtusb.sys` 放回 drivers**。
-- **Windows 8.1**：**GTX 1650 报 Code 43 / 外接显示器不枚举**（P0 未解）；Vega 7 是否有真正可用的 Win8.1 驱动待确认（文档与实盘有矛盾）；**网卡/蓝牙已修复文件（wdiwifi.sys 补回 + KMDF 1.31 整套 + 新 ndis 缺导出 → 禁用 NdisImPlatform），待重启验证**。
-- **Windows 10 LTSB 2016**：已有 NVIDIA 556.12 回移植（1507–1709）文档与测试签名/Code 52 方案；包在 `G:\NVIDIA_556.12_Backport_Win10_1507-1709`，Code52 修复在 `G:\Code52-Fix`。实盘已装 oem40/nvlti 32.0.15.5612 + test-signed nvlddmkm + 证书 + testsigning，**NVCPL 已解包到 `C:\NVIDIA\ControlPanel` 并加 RunOnce 安装 AppX**；但 13:39 启动（3085 表明签名强制已放宽）后 NvAPI 仍 -6、图形配置键仍挂在 Basic Display → **重启后采集 nvlddmkm 状态**。
+- **Windows 7**：Vega 7 Fix4 已实测（完整硬件加速）；Hybrid 下双显卡可工作并可扩展外屏；**Discrete 下内屏黑、外屏亮**；0xA5/0x7B 已解；no-CSM 用 Win7 ESP（I:）上的魔改 bootmgfw.efi（不是 UefiSeven；归档 `boot/efi/win7-esp/`）。**2026-12-23 追加（待重启验证）：Wi-Fi 63/全频段双 ControlSet；蓝牙 `LowerFilters=ibtusb` + 证书链；E-W7-DESK 桌面节 nv_dispi 包已备好（`H:\NVIDIA-475.14-desktop` + RunOnce）**。
+- **Windows 8.1**：**GTX 1650 报 Code 43 / 外接显示器不枚举**（P0 未解）；Vega 7 是否有真正可用的 Win8.1 驱动待确认（文档与实盘有矛盾）；**网卡/蓝牙已修复文件（wdiwifi.sys 补回 + KMDF 1.31 整套 + 新 ndis 缺导出 → 禁用 NdisImPlatform），待重启验证**；**E-W81-OPT 已落盘（按 Win7 Optimus 安装态补 nvpciflt 服务/桥 UpperFilters/class、删 EnableMsHybrid、InfSection→Section019）**，验收脚本已加 GPU 快照。
+- **Windows 10 LTSB 2016**：已有 NVIDIA 556.12 回移植（1507–1709）文档与测试签名/Code 52 方案；包在 `G:\NVIDIA_556.12_Backport_Win10_1507-1709`，Code52 修复在 `G:\Code52-Fix`。实盘已装 oem40/nvlti 32.0.15.5612 + test-signed nvlddmkm + 证书 + testsigning，**NVCPL 已解包到 `C:\NVIDIA\ControlPanel`（快捷方式 `nvcplui.exe`）**；VHDX 无 PowerShell → RunOnce 改用 `cmd /c "C:\NVIDIA\verify-win10-gpu.cmd"`；`Services\nvlddmkm\ImagePath` 已改指 DriverStore 副本；公开先例（MDL：1507/1607 LTSB + 556.12 成功，需 Legacy/CSM）。13:39 启动（3085 表明签名强制已放宽）后 NvAPI 仍 -6、图形配置键仍挂在 Basic Display → **重启后采集 nvlddmkm 状态**。
 
 ## 引用与规则
 

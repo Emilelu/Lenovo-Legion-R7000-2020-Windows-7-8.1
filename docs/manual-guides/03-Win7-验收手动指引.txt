@@ -3,7 +3,7 @@
 
 【0】BIOS 设置 — 目标配置（用户 18:02 明确）
   - 目标 = 独显直连(Discrete) + CSM 关（纯 UEFI），内屏 + 外屏 都要亮；Hybrid + CSM 开 只是旧临时态，不算完成。
-  - CSM 关启动用菜单里的「UefiSeven Win7 no-CSM」条目（不要用普通 Windows 7 条目，那是 CSM 开）。
+  - CSM 关启动 = Win7 ESP（I:）上的魔改 EFI（固件启动项 partition=I:；不是 UefiSeven）；CSM 开走 S: 菜单的「Windows 7 (CSM)」。
   - 看两点：内屏 / 外屏 是否都亮；设备管理器 GTX 1650 是否正常（无黄色感叹号/Code 43）。
   - 若黑屏 → 长按电源键关机再开回 Win11，别重复同组合，并告诉我「Win7 独显直连 CSM关 黑屏」。
 

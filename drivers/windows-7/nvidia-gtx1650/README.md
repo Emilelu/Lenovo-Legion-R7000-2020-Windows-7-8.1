@@ -14,6 +14,6 @@
 | 需要 CSM | 安装时 CSM 开；装好后 Hybrid 可关 CSM 继续工作 |
 | 真实硬件实测 | 是（R7000，交接文档 Confirmed） |
 | 实测结果 | Hybrid：内屏正常+外屏可扩展；Discrete：内屏黑、外屏亮 |
-| 已知问题 | Discrete 内屏黑；早期在 iGPU 驱动未就位时安装会黑屏（条件性） |
+| 已知问题 | Discrete 内屏黑；早期在 iGPU 驱动未就位时安装会黑屏（条件性）；实盘 `H:\Windows\System32\drivers\nvlddmkm.sys` = 37,177,912 B / `0d26db0c…` Valid NVIDIA（nvlai 原包）；**E-W7-DESK**（dartraiden nv_dispi 桌面节，1F99.3A43→Section186）已复制 `H:\NVIDIA-475.14-desktop`，RunOnce `NVIDIA475DesktopInstall` 自动装，待重启 |
 
 

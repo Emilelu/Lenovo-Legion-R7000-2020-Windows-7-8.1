@@ -12,10 +12,10 @@
 → 未解决。见 `02-research-tasks.md` T3。先收集 nvlddmkm 日志与 Code 状态。
 
 ### 开 CSM 卡 Legion logo（历史，UefiSeven 造成）
-→ 恢复 `bootmgfw.efi` 原版（UefiSeven 只用于 no-CSM）。当前 Win7 已用 I: 的两个 Win7 bootmgfw 文件。
+→ UefiSeven 已不在当前启动链（S:/I: 无 UefiSeven 文件/BCD 条目）。当前 Win7 CSM 关启动用 I: ESP 的魔改 `bootmgfw.efi`/`bootx64.efi`（811,520 B，11.1.7601.27515，NotSigned，归档 `boot/efi/win7-esp/`）。H: 残留 `u7gop.sys`/`u7kbd.sys` 服务（Start=0，历史遗留，ntbtlog 曾加载 19 次，待定）。
 
 ### no-CSM 启动
-→ 见 `bios-uefi-csm.md`；回退用 `.bak`。
+→ 见 `bios-uefi-csm.md`；CSM 关用 I: 的魔改 EFI（不是 UefiSeven；固件项 {3cff417e…} → I:）；回退用 `.bak`。
 
 ## Win8.1
 
@@ -36,7 +36,7 @@
 ## Win10 LTSB 2016
 
 ### 设备管理器显示正常但“显示高级设置”是基本显示适配器，无亮度/分辨率/NVIDIA 控制面板
-→ 已排除 iGPU（`VEN_1002` 未枚举，Discrete 模式；`Control\Video` 仅 BasicDisplay，`GraphicsDrivers\Configuration` 内屏 SHP1574 挂在 1414:008D Basic Display）。`NvAPI_Initialize -6`、`Services\nvlddmkm\Enum` 缺失 → nvlddmkm 未接管。NVCPL 改用解包的 `C:\NVIDIA\ControlPanel\nvcplui.exe` 快捷方式 + RunOnce Add-AppxPackage。
+→ 已排除 iGPU（`VEN_1002` 未枚举，Discrete 模式；`Control\Video` 仅 BasicDisplay，`GraphicsDrivers\Configuration` 内屏 SHP1574 挂在 1414:008D Basic Display）。`NvAPI_Initialize -6`、`Services\nvlddmkm\Enum` 缺失 → nvlddmkm 未接管。NVCPL 改用解包的 `C:\NVIDIA\ControlPanel\nvcplui.exe` 快捷方式；VHDX 无 PowerShell（powershell.exe 不存在），RunOnce 已改用 `C:\NVIDIA\verify-win10-gpu.cmd`（原 Add-AppxPackage RunOnce 已删）。
 验证命令（重启后）：
 - `Get-CimInstance Win32_VideoController | fl Name,DriverVersion,Status`
 - `Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-Kernel-PnP'} -MaxEvents 50 | ? {$_.Message -match 'nvlddmkm'}`

@@ -69,7 +69,7 @@
 ## 重启后自动验收（2026-12-23 16:4x）
 
 - 已把 `scripts/verify-after-reboot/verify-win10-gpu.ps1` 复制到 `C:\NVIDIA\verify-win10-gpu.ps1`。
-- 已在 `SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce` 追加 `NVIDIAVerify` = `powershell -NoProfile -ExecutionPolicy Bypass -File "C:\NVIDIA\verify-win10-gpu.ps1"`（与已有 `InstallNVCPL` 并列）→ 登录后自动生成 `C:\Users\<用户>\verify-win10-gpu.txt`。
+- 已在 `SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce` 追加 `NVIDIAVerify` = `powershell -NoProfile -ExecutionPolicy Bypass -File "C:\NVIDIA\verify-win10-gpu.ps1"`（与当时已有的 `InstallNVCPL` 并列；17:0x 发现 VHDX 无 powershell.exe，已改为 cmd 版并删 InstallNVCPL，见下）→ 登录后自动生成 `C:\Users\<用户>\verify-win10-gpu.txt`。
 
 ## 2026-12-23 16:4x — ImagePath 改指 DriverStore（实验，下一次启动生效）
 
@@ -85,3 +85,11 @@
 - 已改为批处理验收：`C:\NVIDIA\verify-win10-gpu.cmd`（纯 cmd：wmic / reg / wevtutil / bcdedit / dir，输出 `%USERPROFILE%\verify-win10-gpu.txt`，GBK 文本）。
 - RunOnce 已改：`NVIDIAVerify` = `cmd /c "C:\NVIDIA\verify-win10-gpu.cmd"`；`InstallNVCPL` 已删（无 PowerShell 装不了 AppX；NVCPL 走 `C:\NVIDIA\ControlPanel\nvcplui.exe` 快捷方式）。
 - 注意：RunOnce 以普通用户令牌运行，`bcdedit` 段可能报权限错误（无害，其余照常）。
+
+
+## 2026-12-23 18:3x — 静态导入闭包核对（VHDX 只读挂载，Confirmed）
+
+- DriverStore `nvlti.inf_amd64_f19e518817d43ac1\nvlddmkm.sys` = 60,672,944 B，SHA-256 `d96802d7…36fd`（与文档一致，test-signed）。
+- PE 导入表：`HAL.dll` 4、`ntoskrnl.exe` 325、`NETIO.SYS` 4、`ksecdd.sys` 1；对 1607 的 `ntoskrnl.exe` 10.0.14393.2273 / `HAL.dll` 导出逐一解析 → **0 缺失**。不导入 `dxgkrnl.sys`（1607 `dxgkrnl.sys` 37 个导出无 `DxgkInitialize`；`ntoskrnl.exe` 2741 个导出无 `Dxgk*`）。
+- 结论：导入层不是阻塞点（文件/签名/服务/设备绑定/内核导入都解析成功），问题在运行时 OS 兼容检查或显示初始化路径（与 13:39 启动无 PnP 219、NvAPI -6、Control\Video 仅 BasicDisplay 一致）。
+- `C:\NVIDIA\verify-win10-gpu.cmd` 与仓库 `scripts/verify-after-reboot/verify-win10-gpu.cmd` 哈希一致（2,929 B）。

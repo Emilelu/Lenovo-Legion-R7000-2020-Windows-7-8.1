@@ -13,7 +13,7 @@
 | 签名 | 需要 testsigning（替换系统文件） |
 | 需要 CSM | 不适用 |
 | 真实硬件实测 | 部分：驱动初始化成功；连接失败（历史） |
-| 实测结果 | WLAN 8002 / ReasonCode 163851（0x2800B）；改 WirelessMode=63、ChannelMaskBand52=0xFFFFFFFF 待验证 |
-| 已知问题 | WLAN 连接失败；Win7 蓝牙无可靠 Intel 驱动；已尝试注入 ibtusb 22.120.0.3 待验证 |
+| 实测结果 | WLAN 8002 / ReasonCode 163851（0x2800B）；改 WirelessMode=63、ChannelMaskBand52/52J=0xFFFFFFFF 待验证。蓝牙根因 Confirmed（12-23）：ibtusb.inf catalog 0x80096002 失败退回 bth.inf；修复已落盘（设备键 LowerFilters=ibtusb / ConfigFlags=0 / Service=BTHUSB，ibtusb.sys 放回 drivers，USERTrust/Sectigo 证书链，ControlSet002 同步），待重启验证 |
+| 已知问题 | WLAN 连接失败（待验 63/全频段）；蓝牙修复待重启验证；RunOnce `verify-win7-wifi-bt.ps1` 自动验收（含 GPU 快照） |
 
 

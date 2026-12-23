@@ -14,7 +14,7 @@
 | 签名 | 修改后 sys 为自签 test-signed；需 testsigning / 关闭驱动强制签名 |
 | 需要 CSM | 不适用（Win10 原生 UEFI） |
 | 真实硬件实测 | 未在 R7000 验证（Unverified） |
-| 实测结果 | 用户 2026-12-23：设备管理器显示正常，但显示高级设置仍是基本显示适配器、无亮度/分辨率/NVIDIA 控制面板 → 未成功 |
-| 已知问题 | 需要确认是否缺 AMD iGPU 驱动 / NVIDIA Control Panel（DCH AppX） |
+| 实测结果 | 用户 2026-12-23：设备管理器显示正常，但显示高级设置仍是基本显示适配器、无亮度/分辨率/NVIDIA 控制面板 → 未成功。后续核对：13:39 启动 3085 表明签名强制已放宽，但 NvAPI -6 / Control\Video 仅 BasicDisplay → nvlddmkm 未完成显示初始化；导入闭包对 1607 0 缺失；ImagePath→DriverStore 已改待重启 |
+| 已知问题 | VHDX 无 PowerShell（RunOnce 已改 cmd）；AMD iGPU 未枚举（Discrete）；MDL 先例 1607+556.12 需 Legacy/CSM；Plan B = 537.58 DCH 仅改 INF（lightdev0）或 canonkong 537.58 mod |
 
 

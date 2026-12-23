@@ -4,9 +4,22 @@
 
 | 系统 | 已落盘改动/实验 | 重启后自动验收 |
 |---|---|---|
-| Win10 LTSB 2016 (VHDX, UEFI, Discrete) | 556.12 test-signed 驱动；cert 已信任；testsigning；ImagePath→DriverStore；NVCPL 解包 | C:\\NVIDIA\\verify-win10-gpu.cmd → verify-win10-gpu.txt |
-| Win8.1 (G:) | 网卡/WDI+KMDF 1.31；蓝牙 WDF；NdisImPlatform Start=4；**E-W81-OPT**（删 EnableMsHybrid；nvpciflt 服务/class/桥 UpperFilters/文件） | C:\\Windows\\Temp\\verify-win81-netbt.ps1 → verify-win81.txt（含 GPU 快照 + iGPU present） |
-| Win7 (H:) | 网卡 WiFi 设置 + 蓝牙 WDF/过滤；**E-W7-DESK**：H:\NVIDIA-475.14-desktop 已复制，RunOnce NVIDIA475DesktopInstall 自动装 nv_dispi 桌面节 | C:\\Windows\\Temp\\verify-win7-wifi-bt.ps1 → verify-win7.txt（含 GPU 快照） |
+| Win10 LTSB 2016 (VHDX, UEFI, Discrete) | 556.12 test-signed 驱动；cert 已信任；testsigning；ImagePath→DriverStore；NVCPL 解包 | C:\NVIDIA\verify-win10-gpu.cmd → verify-win10-gpu.txt |
+| Win8.1 (G:) | 网卡/WDI+KMDF 1.31；蓝牙 WDF；NdisImPlatform Start=4；**E-W81-OPT**（删 EnableMsHybrid；nvpciflt 服务/class/桥 UpperFilters/文件） | C:\Windows\Temp\verify-win81-netbt.ps1 → verify-win81.txt（含 GPU 快照 + iGPU present） |
+| Win7 (H:) | 网卡 WiFi 设置 + 蓝牙 WDF/过滤；**E-W7-DESK**：H:\NVIDIA-475.14-desktop 已复制，RunOnce NVIDIA475DesktopInstall 自动装 nv_dispi 桌面节 | C:\Windows\Temp\verify-win7-wifi-bt.ps1 → verify-win7.txt（含 GPU 快照） |
 
-备注：Win8.1/Win7 网卡蓝牙验收与显卡模式无关，但本次请直接按目标配置启动（Win7 CSM 关用「UefiSeven Win7 no-CSM」菜单条）。
+备注：Win8.1/Win7 网卡蓝牙验收与显卡模式无关，但本次请直接按目标配置启动（Win7 CSM 关 = Win7 ESP I: 上的魔改 bootmgfw.efi，固件启动项 {3cff417e…}；不是 UefiSeven）。
 回滚：G-SYSTEM-backup-20261223-before-optimus.bin（E-W81-OPT 前）、J-SYSTEM-backup-20261223-before-imagepath.bin（Win10 ImagePath）、H 的 SYSTEM/SOFTWARE 已有多份备份（Reports/Backups）。
+
+
+## 本地备份/回滚点（D:\Files\System\BIOS Rescue，2026-12-23 18:3x 核对）
+
+| 文件 | 大小 | SHA-256 前 32 位 | 时间 | 用途 |
+|---|---|---|---|---|
+| G-SYSTEM-backup-20261223.bin | 10,747,904 B | 6e5fff06a8b1b1617a8ff546193d92a7 | 15:36 | G: 禁用 NdisImPlatform 前 SYSTEM |
+| H-SYSTEM-backup-before-btfix.bin | 14,155,776 B | 10431d36714800063696b3a652656990 | 15:38 | H: 蓝牙修复前 SYSTEM |
+| J-SYSTEM-backup-20261223-before-imagepath.bin | 11,010,048 B | 97ef333c8fc227af69c31ee1d3999038 | 13:46 | Win10 ImagePath→DriverStore 前 SYSTEM |
+| G-SYSTEM-backup-20261223-before-optimus.bin | 10,747,904 B | ee2b1d2ea175c45f70cbf9efdc794ec3 | 17:42 | G: E-W81-OPT 前 SYSTEM |
+
+- G:\WDI-Backup-20261223\：ndis.sys、Wdf01000.sys；G:\WDF-Backup-20261223\：Wdf01000.sys、WdfLdr.sys、WppRecorder.sys。
+- 430.39 官方 Win7/8.1 包：Downloads\Drivers\430.39-desktop-win8-win7-64bit-international-whql.exe = 517,156,320 B，SHA-256 fe2d6c797657c4fe9a4000d4807f4be0ab2bc3f70114de7d6a99618efc093281（与 notebook 同名包字节相同；INF 不含 1F99）。
