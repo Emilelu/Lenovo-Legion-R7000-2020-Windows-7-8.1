@@ -43,3 +43,9 @@ Wi-Fi WirelessMode=63 + 52 频段掩码、写入 RunOnce 自动验收。
   开始菜单 → 电源 → 重启 → 启动菜单选 Windows 11 → 登录后在 DSH 说一句：
   「Win7 验收完了，继续」
 
+
+
+【18:05 新增 · Win7 实验 E-W7-DESK】
+  已备好桌面版 nv_dispi 475.14（dartraiden 改 1F99.3A43 → Section186，无 Optimus 节）在 H:\NVIDIA-475.14-desktop；
+  H: RunOnce 已加 NVIDIA475DesktopInstall → 下次登录自动静默安装（-s -clean -noreboot）。
+  目的：Discrete（无 iGPU）下让 dGPU 以普通桌面显卡方式点内屏。装完按目标配置（Discrete + CSM 关）看双屏。
