@@ -59,9 +59,9 @@ Lenovo Legion R7000 2020（平台 82B6，Ryzen 7 4800H + GTX 1650 Laptop）在 *
 
 ## 一句话状态
 
-- **Windows 7**：Vega 7 Fix4 已实测（完整硬件加速）；Hybrid 下双显卡可工作并可扩展外屏；**Discrete 下内屏黑、外屏亮**；0xA5 已由 patched acpi.sys 解决，0x7B 由 NVMe 驱动/CDD 配置解决；no-CSM 目前依赖用户替换的魔改 EFI 文件。
-- **Windows 8.1**：**GTX 1650 报 Code 43 / 外接显示器不枚举**（P0 未解）；Vega 7 是否有真正可用的 Win8.1 驱动待确认（文档与实盘有矛盾）；**网卡故障已定位并修复文件：wdiwifi.sys 缺失 → 已从 WDI-win8 复制 ndis.sys/Wdf01000.sys/WdiWiFi.sys，待重启验证**。
-- **Windows 10 LTSB 2016**：已有 NVIDIA 556.12 回移植（1507–1709）文档与测试签名/Code 52 方案；包在 `G:\NVIDIA_556.12_Backport_Win10_1507-1709`，Code52 修复在 `G:\Code52-Fix`。实盘已装 oem40/nvlti 32.0.15.5612 + test-signed nvlddmkm + 证书 + testsigning；但 BCD 在 13:46 才写入（晚于 13:39 启动）→ **重启 Win10 后再验证**。
+- **Windows 7**：Vega 7 Fix4 已实测（完整硬件加速）；Hybrid 下双显卡可工作并可扩展外屏；**Discrete 下内屏黑、外屏亮**；0xA5/0x7B 已解；no-CSM 依赖用户替换的魔改 EFI。**2026-12-23 追加修复（待重启验证）：Wi-Fi 63/全频段双 ControlSet；蓝牙改 `LowerFilters=ibtusb` + 补 USERTrust/Sectigo 证书链 + `ibtusb.sys` 放回 drivers**。
+- **Windows 8.1**：**GTX 1650 报 Code 43 / 外接显示器不枚举**（P0 未解）；Vega 7 是否有真正可用的 Win8.1 驱动待确认（文档与实盘有矛盾）；**网卡/蓝牙已修复文件（wdiwifi.sys 补回 + KMDF 1.31 整套 + 新 ndis 缺导出 → 禁用 NdisImPlatform），待重启验证**。
+- **Windows 10 LTSB 2016**：已有 NVIDIA 556.12 回移植（1507–1709）文档与测试签名/Code 52 方案；包在 `G:\NVIDIA_556.12_Backport_Win10_1507-1709`，Code52 修复在 `G:\Code52-Fix`。实盘已装 oem40/nvlti 32.0.15.5612 + test-signed nvlddmkm + 证书 + testsigning，**NVCPL 已解包到 `C:\NVIDIA\ControlPanel` 并加 RunOnce 安装 AppX**；但 13:39 启动（3085 表明签名强制已放宽）后 NvAPI 仍 -6、图形配置键仍挂在 Basic Display → **重启后采集 nvlddmkm 状态**。
 
 ## 引用与规则
 

@@ -44,3 +44,18 @@
 - **关键时间线**：最后一次启动 13:39:25；System 最后日志 13:46:03；`S:\EFI\Microsoft\Boot\BCD` 最后写入 **13:46:10** → 用户是在这次启动之后才开 testsigning（运行 Code52 修复）；所以 13:39 那次启动时测试签名尚未生效 → 下一次重启 Win10 才应生效。
 - 设备枚举：无 `VEN_1002&DEV_1636`（未枚举 iGPU，疑似 BIOS 为 Discrete）；`10DE:1F99` 设备绑定 oem40，PnP 无 ProblemCode（Properties 中无 2）。
 - 建议：重启 Win10 再看显示高级设置；若仍 Basic，则查 `nvlddmkm` 是否加载 / 事件日志。
+
+## 2026-12-23 16:xx — 13:39 启动仍未接管显示的进一步证据
+
+- 13:39:25 启动（不是 13:26 那次）是 13:38 NVIDIA setup.exe 安装 oem40/nvlti 后 setup.exe 发起的重启；13:38:36 setupapi 记录 `Query-removal during install ... vetoed ... Device required reboot (install) 0x17: CR_REMOVE_VETOED`，安装本身 exit(0)。
+- **13:39:30 有 CodeIntegrity Event 3085**（「Code Integrity will disable WHQL driver enforcement for this boot session」）。与主机（testsigning=Yes）对照：主机每次启动都记 3085 → 13:39 启动时签名强制已放宽（testsigning 已生效），并非“13:46 写 BCD 之后才生效”。13:46:10 的 BCD 写入是 Code52 脚本再次执行 bcdedit 所致。
+- 13:39 启动后既无 CodeIntegrity 3004/3033，也无 Kernel-PnP 219 nvlddmkm 失败，但：
+  - `NvProfileUpdaterPlugin_1.log`（session container，13:39:35–13:44:35）：每分钟 `NvAPI_Initialize failed with -6`（主机 Win11 正常日志显示 `Driver version: 61088`）。
+  - `Control\Video` 只有 `{2D4874C2-…}\Video` `Service=BasicDisplay`；主机有 NVIDIA 的 Control\Video 键（`HardwareInformation.AdapterString=NVIDIA GeForce GTX 1650`）。
+  - `GraphicsDrivers\Configuration` 里内屏 SHP1574 的配置挂在 `MSNILSHP15740_…_1414_008D_…`（1414 = Microsoft Basic Display），NVIDIA 的 `MSNILNOEDID_10DE_1F99_…` 只有 NOEDID 配置。
+  - 显示类键 0000 `HardwareInformation.AdapterString` 仍为 `Microsoft Basic Display Adapter`，`MemorySize=0`，lwt 停在 13:38:35（安装时）。
+  - `Services\nvlddmkm` 下无 `Enum` 子键（主机 Win11 有 `Enum\0 = PCI\VEN_10DE&DEV_1F99...`；Win7 H: 与 Win8.1 G: 也没有，不能单独作证据）。
+  - 设备实例 `PCI\VEN_10DE&DEV_1F99...\4&2de7d7fd&0&0009`：`ConfigFlags=0`、`Service=nvlddmkm`、`Driver={4d36e968...}\0000`，无 Problem。
+  - 无 AMD iGPU（`VEN_1002` 从未出现在 setupapi/Enum\PCI）→ 该 VHDX 一直以 Discrete 模式启动。
+- DriverStore 中只有 nvhda / nvlti / nvraid 三个 nv* 包；`nvpcf` 服务没有也不影响（主机 Win11 同样没有 nvpcf/nvpciflt 服务）。`nvlti` 目录 137 个文件，`nvldumdx.dll`、`nvwgf2umx.dll`、`nvoglv64.dll`、`nvapi64.dll`、`nvcuda.dll`(System32) 均在。
+- 结论：13:39 那次启动里，驱动文件/签名/服务/设备绑定均已就绪，但 nvlddmkm 没有完成显示初始化（既无 PnP 失败事件，也未被 Basic Display 取代的日志）→ **下一次 Win10 启动需采集 `nvlddmkm` 是否被 PnP 调用**（见 troubleshooting）。

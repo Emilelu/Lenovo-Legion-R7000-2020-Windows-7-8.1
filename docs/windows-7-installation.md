@@ -26,3 +26,19 @@
 
 - Discrete 内屏黑。
 - 0xA5/0x7B 的具体文件级记录见 `acpi-compatibility.md` / `nvme-storage.md`。
+
+## 2026-12-23 15:xx 追加修复（已落盘，待重启验证）
+
+### Wi-Fi
+
+- `ControlSet001/002\Control\Class\{4d36e972-...}\0003`：`WirelessMode=63`、`ChannelMaskBand52=0xFFFFFFFF`、`ChannelMaskBand52J=0xFFFFFFFF` 已写入并回读确认。
+
+### 蓝牙（ibtusb 未被安装 → 手动挂 LowerFilters）
+
+- 根因（Confirmed）：`setupapi.dev.log` 22:30:08 `ibtusb.inf` 目录校验 `0x80096002` 失败 → 退回 `bth.inf` 的通用 BTHUSB；设备 `ConfigFlags=1`、无 LowerFilters，ibtusb 从未挂上。
+- 修复（SYSTEM 任务，备份 `D:\Files\System\BIOS Rescue\H-SYSTEM-backup-before-btfix.bin`）：
+  - 设备键 `Enum\USB\VID_8087&PID_0029\6&296dcd8d&0&3`：`ConfigFlags=0`、`Service=BTHUSB`、`LowerFilters=['ibtusb']`。
+  - `ibtusb.sys`（1,085,008 B）从 `H:\Windows\System32\unknown\` 复制到 `H:\Windows\System32\drivers\ibtusb.sys`。
+  - `ControlSet001/002\Services\ibtusb`：`ImagePath` → `System32\drivers\ibtusb.sys`，Start=3，Group=PNP Filter。
+  - 证书链：向 `SOFTWARE\Microsoft\SystemCertificates\Root` 导入 USERTrust RSA Root（2B8F1B57…）；`CA` 导入 Sectigo RSA Code Signing CA（94C95DA1…）与 Sectigo RSA Time Stamping CA（02D65B95…）。
+- 驱动全量导入扫描（318 个 .sys）：0 处缺口（Confirmed）。

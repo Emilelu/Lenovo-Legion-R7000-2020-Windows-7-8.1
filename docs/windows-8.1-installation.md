@@ -51,3 +51,18 @@
 - 已把 `WDI-win8\{ndis.sys(1128000 B, 9cd2be47…), Wdf01000.sys(886552 B, 2e9e9ed1…), WdiWiFi.sys(955968 B, 5c6b9c18…)}` 复制到 `G:\Windows\System32\drivers\`（SYSTEM 权限 takeown/icacls）。
 - 验证：`wdiwifi` 服务 Start=3、ImagePath `system32\DRIVERS\wdiwifi.sys`，`Parameters\ForceLogsInMiniDump=1`。
 - 需要重启 Win8.1 验证 `netsh wlan show drivers` 和网络是否恢复。
+
+## 2026-12-23 15:xx 追加修复（已落盘，待重启验证）
+
+### NdisImPlatform 与全量闭包扫描（Confirmed）
+
+- 新 `ndis.sys` 10.0.9926.0 不再导出 `NdisIMVBusDeviceUpdate`，而 `NdisImPlatform.sys`（NIC teaming/LBFO 服务，按需启动）导入它 → 若不处理，该驱动会在需要时加载失败。
+- `G:\Windows\System32\drivers` 312 个驱动全量扫描：除系统基线的 ordinal 导入（acpi.sys/condrv.sys/msgpioclx.sys/msgpiowin32.sys 的 NTOSKRNL ord1-3）外，只有 `NdisImPlatform.sys` 有真实缺失。
+- 修复：`G:\Windows\System32\config\SYSTEM` 的 `ControlSet001\Services\NdisImPlatform` `Start` 3 → 4（禁用；`ControlSet002` 无此服务）。备份：`D:\Files\System\BIOS Rescue\G-SYSTEM-backup-20261223.bin`。
+- `G:\Windows\System32\DriverStore\FileRepository` 468 个 `.sys` 对新 NDIS/WDF 的导入闭包扫描：0 处缺失（Confirmed）。
+- 对 `wdiwifi` / `Netwtw10` / `ibtusb` 的依赖（WDFLDR、WPPRECORDER、NDIS、NETIO、CNG `SystemPrng`、SLEEPSTUDYHELPER）逐一验证可解析（Confirmed）。
+
+### KMDF 1.31 套件（替换原 1.13）
+
+- `Wdf01000.sys` 830,024（1.31.19041.1151）、`WdfLdr.sys` 61,512（1.31.19041.1151）、`WppRecorder.sys` 46,152（10.0.19041.1）、`SleepStudyHelper.sys` 40,520（10.0.19041.1），均落盘 `G:\Windows\System32\drivers\`。
+- 备份：`G:\WDF-Backup-20261223\`（旧 Wdf01000 1.13 / WdfLdr）。
