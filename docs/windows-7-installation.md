@@ -55,3 +55,7 @@
 ### 16:4x 导入闭包复核（Confirmed）
 
 - `Wdf01000`/`WdfLdr`/`WppRecorder`/`SleepStudyHelper` 与 Win8.1 同一套；`ibtusb.sys`（44 ntoskrnl / 6 WPPRECORDER / 4 WDFLDR）、`ndis.sys`（268 ntoskrnl / 1 HAL / 13 NETIO）全部可解析 → OK。
+
+### 验收前置（BIOS）
+
+- Win7 的 `Discrete 内屏黑、外屏亮` 仍未解决（T3/P1）；`Discrete + CSM 关` 同样黑。验收网卡/蓝牙请用此前实测可用的 Hybrid 模式（内屏正常）；或 Discrete + CSM 开（外屏亮）。

@@ -79,3 +79,7 @@
 - `Wdf01000.sys`（217 ntoskrnl / 2 WDFLDR / 12 SLEEPSTUDYHELPER）、`WdfLdr.sys`（38）、`WppRecorder.sys`（36）、`SleepStudyHelper.sys`（19 ntoskrnl / 4 WPPRECORDER）→ OK
 - `Netwtw10.sys`（98 ntoskrnl / 49 NDIS / 2 HAL / 5 WDFLDR）→ OK
 - `ibtusb.sys`（DriverStore `ibtusb.inf_amd64_fc0c1fba981b4e19`，44 ntoskrnl / 6 WPPRECORDER / 4 WDFLDR）→ OK
+
+### 验收前置（BIOS）
+
+- Win8.1 的 GTX 1650 Code 43 仍未解决（T1/P0）。`Discrete + CSM 关` 进 8.1 必黑屏；验收网卡/蓝牙请用此前实测可进桌面的组合：Hybrid（内屏正常），或 Discrete + CSM 开（外屏亮）。网卡/蓝牙验证与显卡模式无关。

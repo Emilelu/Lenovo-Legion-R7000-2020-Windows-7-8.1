@@ -78,3 +78,10 @@
   `HKLM\SYSTEM\ControlSet001\Services\nvlddmkm\ImagePath` →
   `\SystemRoot\System32\DriverStore\FileRepository\nvlti.inf_amd64_f19e518817d43ac1\nvlddmkm.sys`（与 System32 副本同哈希 d96802d7…，主机 Win11 也是 DriverStore 路径）。
 - 回滚：把 ImagePath 改回 `\SystemRoot\system32\DRIVERS\nvlddmkm.sys`。
+
+## 2026-12-23 17:0x — VHDX 内无 PowerShell（powershell.exe 不存在）
+
+- 确认 `J:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe` 不存在（目录在、exe 不在）→ 之前的 RunOnce（`NVIDIAVerify=...ps1`、`InstallNVCPL=Add-AppxPackage`）不会生效。
+- 已改为批处理验收：`C:\NVIDIA\verify-win10-gpu.cmd`（纯 cmd：wmic / reg / wevtutil / bcdedit / dir，输出 `%USERPROFILE%\verify-win10-gpu.txt`，GBK 文本）。
+- RunOnce 已改：`NVIDIAVerify` = `cmd /c "C:\NVIDIA\verify-win10-gpu.cmd"`；`InstallNVCPL` 已删（无 PowerShell 装不了 AppX；NVCPL 走 `C:\NVIDIA\ControlPanel\nvcplui.exe` 快捷方式）。
+- 注意：RunOnce 以普通用户令牌运行，`bcdedit` 段可能报权限错误（无害，其余照常）。

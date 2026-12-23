@@ -1,11 +1,18 @@
 ﻿Windows 8.1 x64（G:） 重启验收 · 手动指引（必须按顺序做）
 ================================================================
 
+【0】先看 BIOS 设置（重要，否则可能黑屏）
+  - Windows 8.1 的 NVIDIA 驱动仍未解决（Code 43，P0 未解）。
+    所以「独显直连(Discrete) + CSM 关」进 8.1 必黑屏 —— 请避开这个组合。
+  - 进系统前切到：Hybrid（混合）模式（此前实测内屏可正常进桌面，CSM 不确定）；
+    或 Discrete + CSM 开（外屏能亮）。
+  - 网卡/蓝牙验收与显卡模式无关，只要能进桌面即可。
+  - 改完 BIOS 保存退出，再在启动菜单选 Windows 8.1（G:）。
+
 本轮已完成（离线，无需你操作）：复制 ndis.sys 10.0.9926.0 / WdiWiFi.sys / KMDF 1.31 套件到
 System32\drivers，禁用 NdisImPlatform，写入 RunOnce 自动验收脚本。
 
-【1】重启进 Win8.1
-  开始菜单 → 电源 → 重启。
+【1】重启进 Win8.1（用上面的可启动 BIOS 组合）
   启动菜单里选 Windows 8.1（G:）。
 
 【2】登录
@@ -19,7 +26,7 @@ System32\drivers，禁用 NdisImPlatform，写入 RunOnce 自动验收脚本。
      b) 运行：
         powershell -NoProfile -ExecutionPolicy Bypass -File C:\Windows\Temp\verify-win81-netbt.ps1
      c) 再看 C:\Users\Administrator\verify-win81.txt
-  ■ 也可直接双击 C:\Users\Administrator\verify-win81.txt 用记事本查看。
+  ■ 也可直接用记事本打开 C:\Users\Administrator\verify-win81.txt。
 
 【4】肉眼验收（逐项打勾）
   [ ] 设备管理器 → 蓝牙 → 应为 “Intel(R) Wireless Bluetooth(R)”（不是 Generic Bluetooth Adapter / 未知设备），无黄色感叹号

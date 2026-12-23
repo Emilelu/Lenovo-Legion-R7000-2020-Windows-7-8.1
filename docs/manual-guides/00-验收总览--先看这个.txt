@@ -1,4 +1,4 @@
-﻿三系统重启验收 · 手动操作总览（2026-12-23 16:55）
+﻿三系统重启验收 · 手动操作总览（2026-12-23 17:0x 更新）
 ================================================================
 
 验收顺序（任选，建议按此顺序）：
@@ -10,6 +10,17 @@
   重启 → 启动菜单选该系统 → 登录 → 等 60-90 秒（RunOnce 自动运行验收脚本）
   → 看报告 + 按指引肉眼验收 → 重启回 Windows 11 → 在 DSH 里告诉我「xxx 验收完了，继续」
 
+重要：Win10 1607 这个 VHDX 里没有 PowerShell（powershell.exe 不存在）。
+  - Win10 验收已改成 .cmd 批处理：C:\NVIDIA\verify-win10-gpu.cmd（RunOnce 已指向它）
+  - Win10 的 NVCPL 不再用 Add-AppxPackage（无 PowerShell）；直接用桌面快捷方式
+    「NVIDIA Control Panel」（目标 C:\NVIDIA\ControlPanel\nvcplui.exe）。
+  - Win8.1 / Win7 的 powershell.exe 都在，脚本照旧。
+
+Win8.1 进系统前先看 BIOS：
+  - 若现在是「独显直连(Discrete) + CSM 关」，进 8.1 会黑屏（已知未解问题：8.1 NVIDIA 驱动 Code 43）。
+  - 请切到 Hybrid（混合）模式（此前实测内屏正常）；或 Discrete + CSM 开（外屏亮）。
+  - 网卡/蓝牙验收与显卡模式无关，只要能进桌面就行。
+
 三份验收报告（登录后自动生成；没生成时按对应指引里的“手动运行”再跑一次）：
   Win10 : C:\Users\Administrator\verify-win10-gpu.txt   （盘上路径 J:\Users\Administrator\verify-win10-gpu.txt）
   Win8.1: C:\Users\Administrator\verify-win81.txt       （盘上路径 G:\Users\Administrator\verify-win81.txt）
@@ -17,6 +28,6 @@
 
 回 Win11 后：
   - 打开 DSH，直接说「Win10/8.1/Win7 验收完了，继续」即可，我会自己去读三份 verify 文件。
-  - 不要修改 BIOS 设置；不需要你手动改注册表/替换文件（都已在离线阶段完成）。
+  - 不要修改其他 BIOS 设置；不需要你手动改注册表/替换文件（都已在离线阶段完成）。
   - 不要运行 Fix-Code52 脚本（那是 Win10 用的，现在不需要）。
 

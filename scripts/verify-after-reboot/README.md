@@ -13,3 +13,9 @@
 ```
 powershell -ExecutionPolicy Bypass -File .\verify-win10-gpu.ps1
 ```
+
+## 注意：Win10 1607 的 VHDX 里没有 PowerShell
+
+- 该 VHDX 的 `powershell.exe` 不存在 → 用 `verify-win10-gpu.cmd`（纯 cmd：wmic/reg/wevtutil/bcdedit），输出同样写到 `%USERPROFILE%\verify-win10-gpu.txt`。
+- 运行：`C:\NVIDIA\verify-win10-gpu.cmd`（RunOnce `NVIDIAVerify` 已指向它）。
+- Win8.1 / Win7 有 PowerShell（4.0 / 2.0），沿用各自的 `.ps1`。
