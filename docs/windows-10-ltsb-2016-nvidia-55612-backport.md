@@ -120,3 +120,8 @@
 - 其配方经 diff 确认只有两项：① `NTamd64.10.0...17098` → `NTamd64.10.0...14393`（2 处/文件：Manufacturer + 节头）；② 清空 AddSoftware 行。DestinationDirs 13 未改。
 - 已同配方自打 `nvltig.inf`：`Downloads\Prepared\NVIDIA-537.58-DCH-1607-1F99-patch\Display.Driver\nvltig.inf`，8,725,023 B / `d2dd7b9a2a71b6ed8601bf514610357fb149064883163c141fd181fd2f786045`；`1F99.3A43.17AA → Section317` 现落在 `...14393` 节。未安装、未验证。
 - 详见 `patches/windows-10/nvidia-537.58-dch-plan-b.md`。
+
+
+## 2026-12-23 19:3x — 537.58 DCH 导入闭包核对（VHDX 只读挂载）
+
+- 537.58 `nvlddmkm.sys`（59,190,392 B / `19dbe8ed…eb5f2`）导入 HAL.dll 4 / ntoskrnl.exe 315 / NETIO.SYS 4 / ksecdd.sys 1，不导入 dxgkrnl.sys；对 1607 导出（ntoskrnl 2,738 / HAL 90 / NETIO 504 / ksecdd 104）**0 缺失**。→ 导入层不阻塞；仍待真机验证。

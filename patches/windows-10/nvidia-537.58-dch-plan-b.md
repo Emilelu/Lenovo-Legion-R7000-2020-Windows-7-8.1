@@ -48,3 +48,9 @@
   - 8,725,023 B，SHA-256 `d2dd7b9a2a71b6ed8601bf514610357fb149064883163c141fd181fd2f786045`（原 8,854,375 B / `426f9115…a3b3`）。
   - 验证：`NTamd64.10.0...14393` 3 处（Manufacturer 行里 2 次 + 1 个节头？实际统计见日志：14393 出 3 行）、`17098` 0、`AddSoftware` 0；`%NVIDIA_DEV.1F99.3A43.17AA% = Section317, PCI\VEN_10DE&DEV_1F99&SUBSYS_3A4317AA` 现落在 `[NVIDIA_Devices.NTamd64.10.0...14393]` 节内。
 - 用法（若 556.12 失败后尝试）：把该文件覆盖回 `NVIDIA-537.58-DCH-full\Display.Driver\nvltig.inf`（备份原文件）→ VHDX 内 testsigning=Yes 已开 → 跑 setup.exe；"无法验证发布者"时选"仍然安装"。**未验证**（lightdev0 说 NV 只对 Pascal 及更老验证过；我们的 Turing 1F99 属自行扩展）。
+
+## 导入闭包核对（19:3x，VHDX 只读挂载，Confirmed）
+
+- 537.58 DCH `nvlddmkm.sys`（59,190,392 B / `19dbe8ed…eb5f2`）PE 导入：`HAL.dll` 4（KeQueryPerformanceCounter/KeStallExecutionProcessor/HalSetBusDataByOffset/HalGetBusDataByOffset）、`ntoskrnl.exe` 315、`NETIO.SYS` 4（Nmr* 4 个）、`ksecdd.sys` 1（BCryptGenRandom）；**不导入 dxgkrnl.sys**。
+- 对 VHDX 内 1607（14393）导出逐一解析：`ntoskrnl.exe` 2,738 个导出 / `HAL.dll` 90 / `NETIO.SYS` 504 / `ksecdd.sys` 104 → **0 缺失**。
+- 对比：556.12 回移植版导入 ntoskrnl 325 个（少 10 个），同样 0 缺失、不导入 dxgkrnl。→ 537.58 的导入层同样不构成 1607 阻塞点（与 lightdev0「GTX 970 + LTSB 2016 可安装」的先例一致）。仍缺 Turing 1650 的真机验证（Unverified）。
