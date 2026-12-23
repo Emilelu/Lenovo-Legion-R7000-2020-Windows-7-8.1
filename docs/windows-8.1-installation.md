@@ -124,3 +124,15 @@
   - `dartraiden-475.14\package\Display.Driver\nvlddmkm.sy_` 展开 = 37,177,760 B / `520de39b…`，UnknownError，签名者 `CN=Atheros Communications Inc.`（dartraiden 重签）→ 也不是 G: 当前。
 - `nvpciflt.sys`：G: 与 H: 均为 42,536 B，SHA-256 `76f8a08d…`，30.0.14.7514，Valid NVIDIA。
 - 结论：**G: 当前 nvlddmkm.sys 与 nvlai 原包 / dartraiden 包都不一致（Riolin Limited 重签）**，来源待确认（可能是历史 Canonkong/其它重签变体，Unverified）；已记哈希备查。
+
+
+## 2026-12-23 19:0x — 已把 G: nvlddmkm.sys 换回 NVIDIA 原签 475.14（已落盘，待重启）
+
+- 起因：18:3x 核对发现 G: 的 `nvlddmkm.sys` 是 `CN=Riolin Limited` 重签版（37,172,648 B / `b4fa31c2…` / UnknownError，证书 2018-12-20~2019-12-15，issuer VeriSign Class 3 Code Signing 2010 CA，thumbprint `C4CF830A5427C34CD7016697F409C7EF1EBC8AC1`）；`G:\Windows\INF\setupapi.dev.log` 12-22 17:11 与 18:20 两次 DiInstallDevice 都记录 `! sig: Error 0x800b0109 ... VerifyTrustFailed`。
+- PE 逐节对比（Confirmed）：Riolin 版 32 个节与原版 475.14（`NVIDIA-475.14-Expanded-Display\nvlddmkm.sys`，37,177,912 B / `0d26db0c…` / Valid CN=NVIDIA Corporation）**逐字节相同（section diff = 0）**；只有 PE 头 checksum、Security Directory Size（5032 vs 10296）与签名不同，文件差 5,264 B。→ 它是同一 475.14 二进制的重签名副本，**没有代码补丁**（对比：dartraiden `nvlddmkm.sy_` 展开 37,177,760 B / `520de39b…` 有 `_KTEXT` 2 字节差异 + CN=Atheros，是代码改版）。
+- 来源：`G:\Program Files\NVIDIA Corporation\Installer2\Display.Driver.{5277DFDF-C83C-47B1-8CA9-BA63C6F260C7}\nvlddmkm.sy_`（25,263,349 B）展开即 Riolin 版（`b4fa31c2…`）。
+- 已执行替换（备份 `G:\NVIDIA-Backup-20261223\drivers-nvlddmkm.sys.riolin`、`driverstore-nvlddmkm.sys.riolin`，均 37,172,648 B / `b4fa31c2…`）：
+  - `G:\Windows\System32\drivers\nvlddmkm.sys` → 原签 `0d26db0c…4876b`（37,177,912 B，Valid CN=NVIDIA Corporation）。
+  - `G:\Windows\System32\DriverStore\FileRepository\nvlai.inf_amd64_02c58f39e8d25124\nvlddmkm.sys` → 同一原签文件（SYSTEM 任务复制；普通写权限不足）。
+- 佐证（Confirmed 19:0x）：G: nvlai DriverStore 目录 74 个文件与 475.14 原包比对 **72/72 哈希一致、0 差异、0 缺失**（排除 nvlai.inf/nvlai.pnf）；`NV_DISP.CAT` = 1,372,389 B / `98036486…` Valid NVIDIA（与 H: 同哈希）；`oem2.inf` CatalogFile=`NV_DISP.CAT`。G: System32 + DriverStore 共 86 个 nv*.dll/sys 扫描，12 个 UnknownError 全部是 `CN=NVIDIA Corporation-PE-Prod-Sha1` 的 NVAPI/UMD DLL，哈希与原包一致。
+- 待验证：重启 8.1（目标配置 Discrete + CSM 关；E-W81-OPT 已在盘）看 GTX 1650 是否还 Code 43、内/外屏是否亮。回滚 Riolin 版：把两个备份文件复制回原路径。

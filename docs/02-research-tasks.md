@@ -26,7 +26,7 @@
 - E4：检查 CSM/Discrete 组合下的 Device 状态差异，记录同一驱动。
 - E5：若 Code 43 消失但外接仍不枚举 → 转向显示拓扑/驱动输出端（不归因 Vega7）。
 - **E-W81-OPT（12-23 17:50 已落盘，待重启）**：475.14 nvlai 的 `NTamd64.6.3` 走 **Section018（MSHybrid）**（`NvSupportMSHybrid=1` + `EnableMsHybrid=1`，无 nvpciflt），6.1 才走 **Section019（Optimus）**；已按 Win7 安装态给 G: 补 `Services\nvpciflt`(Start0)、`Class\{4532C9EB...}`、1022:1633 桥 `UpperFilters=nvpciflt`、`nvpciflt.sys`（42,536 B / 76f8a08d…），删 class0000 `EnableMsHybrid`、`InfSection→Section019`；备份 `G-SYSTEM-backup-20261223-before-optimus.bin`。
-- **驱动文件核对（18:3x）**：G: 当前 `nvlddmkm.sys` = 37,172,648 B / `b4fa31c2…` / UnknownError / CN=Riolin Limited，与 nvlai 原包（37,177,912 B / `0d26db0c…` Valid）和 dartraiden（37,177,760 B / `520de39b…`）都不同 → 来源待查（记录在冲突清单）。
+- **驱动文件核对（18:3x）**：G: 当前 `nvlddmkm.sys` = 37,172,648 B / `b4fa31c2…` / UnknownError / CN=Riolin Limited，与 nvlai 原包（37,177,912 B / `0d26db0c…` Valid）和 dartraiden（37,177,760 B / `520de39b…`）都不同 → 来源待查（记录在冲突清单）。**19:0x 已换回原签 `0d26db0c…`（37,177,912 B，Valid NVIDIA，drivers + DriverStore），备份 `G:\NVIDIA-Backup-20261223\{drivers,driverstore}-nvlddmkm.sys.riolin`；Riolin 版与原版 32 个 PE 节逐字节相同（仅重签，无代码补丁）；G: nvlai DriverStore 72/72 文件与 475.14 原包哈希一致。**
 
 ## T2（P1）— Win8.1：AMD Renoir Vega 7（1002:1636）驱动可行性
 

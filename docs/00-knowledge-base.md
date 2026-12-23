@@ -69,13 +69,13 @@
 
 **交接文档记录（2026-12-23）**
 - AMD Vega 7：无驱动，Microsoft Basic Display Adapter，内屏正常；未找到用户实测确认的 Win8.1 Renoir 1002:1636 方案。注意 Fix4 是 Win7 方案，不要直接认定 Win8.1 可用；Canonkong B25 不是 Renoir。
-- NVIDIA：交接文档写的是 475.14 包仅改 `nv_dispi.inf`、nvlddmkm.sys 原版；**实盘（12-23 18:3x）G: 当前是 nvlai.inf（oem2）+ nvlddmkm.sys 37,172,648 B / SHA-256 `b4fa31c2…` / UnknownError / 签名者 CN=Riolin Limited（非 NVIDIA 原签，也非 nvlai 原包 37,177,912 B / `0d26db0c…` Valid，也非 dartraiden 37,177,760 B / `520de39b…`）→ 来源 Unverified**；nvpciflt.sys 42,536 B / `76f8a08d…` Valid。属于社区 INF 强配，不是官方支持。
+- NVIDIA：交接文档写的是 475.14 包仅改 `nv_dispi.inf`、nvlddmkm.sys 原版；**实盘（12-23 18:3x）G: 当前是 nvlai.inf（oem2）+ nvlddmkm.sys 37,172,648 B / SHA-256 `b4fa31c2…` / UnknownError / 签名者 CN=Riolin Limited（非 NVIDIA 原签，也非 nvlai 原包 37,177,912 B / `0d26db0c…` Valid，也非 dartraiden 37,177,760 B / `520de39b…`）→ 来源 Unverified）；**19:0x 已换回原签 `0d26db0c…`（37,177,912 B，Valid NVIDIA，drivers + DriverStore；备份 `G:\NVIDIA-Backup-20261223\*-nvlddmkm.sys.riolin`），PE 逐节对比 Riolin 版与原版 0 差异（仅重签，无代码补丁）**；nvpciflt.sys 42,536 B / `76f8a08d…` Valid。属于社区 INF 强配，不是官方支持。
 - 测试矩阵：
   - Hybrid：内屏正常，HDMI/DP 均无法检测外屏，设备管理器正常（GTX 1650 无显示器连接，PhysX 拓扑仅内屏挂 Basic Display）。
   - Discrete + CSM 开：外屏能进完整 Windows 桌面，内屏黑，GTX 1650 报 **Code 43**，只有 1 个显示器，Win+P 无选项。
   - Discrete + CSM 关：内外屏均黑（未确认）。
 - 已试无效：仅改 475.14 INF、Canonkong 修改版 475.14 内核补丁（仍 Code 43）。不要重复推荐。
-- 未获取诊断（Discrete 下 Code 43 现场）：nvlddmkm/Display/Kernel-PnP 失败日志、GPU-Z VBIOS；Hybrid 最近启动无 Kernel-PnP 219、无 Problem，setupapi 的 problem 仅 Netwtw10 0x27 / ibtusb 0x25。（12-23 18:3x 已核对驱动文件哈希/签名：G: nvlddmkm.sys 37,172,648 B / `b4fa31c2…` / UnknownError / CN=Riolin Limited，与 nvlai 原包及 dartraiden 包都不一致 → 来源 Unverified。）
+- 未获取诊断（Discrete 下 Code 43 现场）：nvlddmkm/Display/Kernel-PnP 失败日志、GPU-Z VBIOS；Hybrid 最近启动无 Kernel-PnP 219、无 Problem，setupapi 的 problem 仅 Netwtw10 0x27 / ibtusb 0x25。（12-23 18:3x 发现 G: nvlddmkm.sys 为 Riolin 重签版 37,172,648 B / `b4fa31c2…`；19:0x 已换回原签 `0d26db0c…` 并备份；Riolin 版与原版 PE 逐节 0 差异，仅重签。）
 
 **实盘检查（2026-12-23 13:54，DISM + 注册表）**
 - DriverStore 有：`nvlai.inf` 30.0.14.7514（oem2，NVIDIA）、`nvhda.inf` 1.3.38.60（oem3）、`c7372507.inf` 27.20.20911.1001（oem10，AMD）、`netwtw08.inf` 22.150.0.3（oem4）、`ibtusb.inf` 22.120.0.3（oem5）等。

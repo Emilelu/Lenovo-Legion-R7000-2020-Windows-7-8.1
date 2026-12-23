@@ -53,3 +53,8 @@ System32\drivers，禁用 NdisImPlatform，写入 RunOnce 自动验收脚本。
   - 是否出现外接显示器（HDMI/DP）
   - 18:02 目标配置=独显直连+CSM关：这次就用该配置测；若黑屏照上面做。
   - 如果启动蓝屏/黑屏：长按电源键关机再开机进 Win11，先别重复同模式。
+
+【19:0x 新增 · Win8.1 驱动文件已换回 NVIDIA 原签 475.14】
+  发现 G: 的 nvlddmkm.sys 是 CN=Riolin Limited 重签版（setupapi 12-22 两次 VerifyTrustFailed 0x800b0109），
+  已换回 NVIDIA 原签版（37,177,912 B，SHA-256 0d26db0c…；drivers + DriverStore 两处），旧版备份在 G:\NVIDIA-Backup-20261223\。
+  Riolin 版与原版 PE 逐节完全一致（仅重签、无代码补丁）。这次重启顺带验证 Code 43 是否变化。
