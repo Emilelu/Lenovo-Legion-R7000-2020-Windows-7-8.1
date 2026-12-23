@@ -35,3 +35,11 @@
 - 取 nvlddmkm / Display / Kernel-PnP / setupapi.dev.log 证据。
 - 核实 AMD c7372507 在 Win8.1 的实际状态（是否工作）。
 - 查“网卡驱动是坏的”。
+
+## 网卡问题诊断（2026-12-23 实盘，只读）
+
+- 设备：`PCI\VEN_8086&DEV_2723&SUBSYS_00848086&REV_1A` → Driver `{4d36e972...}\0003`，Service=`Netwtw10`，ConfigFlags=0。
+- DriverStore 有 `netwtw08.inf_amd64_4499326083c6013b`（含 Netwtw08/Netwtw10.sys），`G:\Windows\System32\drivers\Netwtw10.sys` 存在（4,946,512 B）。
+- 但 **`G:\Windows\System32\drivers\wdiwifi.sys` 不存在**，而 `wdiwifi` 服务存在（ImagePath `system32\DRIVERS\wdiwifi.sys`, Start=3）→ 这是 8.1 Wi-Fi 坏掉的直接嫌疑：Win8.1 的 WDI 回移植文件（WdiWiFi.sys/ndis.sys/Wdf01000.sys）未安装或丢失。
+- 对照源：`Win81-Drivers\02-AX200-WiFi-BT-WDI\WDI-win8\{ndis.sys, Wdf01000.sys, WdiWiFi.sys, wdiwifi-service.reg}`。
+- 修复方向：把三个 sys 复制到 `G:\Windows\System32\drivers\`，导入 wdiwifi-service.reg，重启；测试 `netsh wlan show drivers`。

@@ -81,7 +81,8 @@
 - DriverStore 有：`nvlai.inf` 30.0.14.7514（oem2，NVIDIA）、`nvhda.inf` 1.3.38.60（oem3）、`c7372507.inf` 27.20.20911.1001（oem10，AMD）、`netwtw08.inf` 22.150.0.3（oem4）、`ibtusb.inf` 22.120.0.3（oem5）等。
 - 显示类键：`{4d36e968...}\0000` = oem2.inf / NVIDIA GeForce GTX 1650 / 30.0.14.7514；`\0001` = oem10.inf / AMD Radeon(TM) Graphics / 27.20.20911.1001。
 - **与交接文档冲突**：文档说 Win8.1 无 AMD 驱动 / NVIDIA 仅改 nv_dispi.inf；实盘是 c7372507 与 nvlai 都在。处理见 `01-conflicts-and-gaps.md`。
-- **用户最新报告（2026-12-23）**：8.1 现在网卡驱动是坏的。具体故障现象/错误码待采集。
+- **用户最新报告（2026-12-23）**：8.1 现在网卡驱动是坏的。
+  - 实盘诊断（12-23）：设备 Service=`Netwtw10`、Netwtw10.sys 存在；但 **`G:\Windows\System32\drivers\wdiwifi.sys` 缺失**（服务 wdiwifi 存在）→ 很可能是 WDI 回移植文件没装/丢失。详见 `windows-8.1-installation.md`。
 
 ### 4.3 Windows 10 LTSB 2016（1607，`D:\2016ltsb.vhdx`）
 
