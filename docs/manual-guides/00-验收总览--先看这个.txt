@@ -1,4 +1,4 @@
-﻿三系统重启验收 · 手动操作总览（2026-12-23 17:0x 更新）
+﻿三系统重启验收 · 手动操作总览（2026-12-23 18:05 更新）
 ================================================================
 
 验收顺序（任选，建议按此顺序）：
@@ -16,10 +16,10 @@
     「NVIDIA Control Panel」（目标 C:\NVIDIA\ControlPanel\nvcplui.exe）。
   - Win8.1 / Win7 的 powershell.exe 都在，脚本照旧。
 
-Win8.1 进系统前先看 BIOS：
-  - 若现在是「独显直连(Discrete) + CSM 关」，进 8.1 会黑屏（已知未解问题：8.1 NVIDIA 驱动 Code 43）。
-  - 请切到 Hybrid（混合）模式（此前实测内屏正常）；或 Discrete + CSM 开（外屏亮）。
-  - 网卡/蓝牙验收与显卡模式无关，只要能进桌面就行。
+【目标配置 — 用户 18:02 明确，唯一验收标准】
+  三套系统最终都要在「独显直连(Discrete) + CSM 关（纯 UEFI）」下：内屏 + 外屏 都亮。
+  Hybrid + CSM 开 只是旧临时态，不算完成。
+  本轮 Win8.1 已落盘 E-W81-OPT（见 02 指引）：请按 独显直连 + CSM 关 启动 8.1；若黑屏长按电源回 Win11 报告。
 
 三份验收报告（登录后自动生成；没生成时按对应指引里的“手动运行”再跑一次）：
   Win10 : C:\Users\Administrator\verify-win10-gpu.txt   （盘上路径 J:\Users\Administrator\verify-win10-gpu.txt）

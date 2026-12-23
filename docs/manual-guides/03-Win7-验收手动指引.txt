@@ -1,12 +1,11 @@
 ﻿Windows 7 SP1 x64（H:） 重启验收 · 手动指引（必须按顺序做）
 ================================================================
 
-【0】先看 BIOS 设置（重要）
-  - Windows 7 的 Discrete（独显直连）内屏黑、外屏亮 仍未解决（P1 已知问题）。
-    请不要在 Discrete 下验收内屏；此前实测能正常工作的组合是 Hybrid（混合）模式。
-  - 进系统前把 BIOS 切到 Hybrid（混合），保存退出；启动菜单选 Windows 7（H:）。
-  - 若要用外接屏：Discrete + CSM 开 时外屏能亮（内屏仍黑）。
-  - 网卡/蓝牙验收与显卡模式无关，只要能进桌面即可。
+【0】BIOS 设置 — 目标配置（用户 18:02 明确）
+  - 目标 = 独显直连(Discrete) + CSM 关（纯 UEFI），内屏 + 外屏 都要亮；Hybrid + CSM 开 只是旧临时态，不算完成。
+  - CSM 关启动用菜单里的「UefiSeven Win7 no-CSM」条目（不要用普通 Windows 7 条目，那是 CSM 开）。
+  - 看两点：内屏 / 外屏 是否都亮；设备管理器 GTX 1650 是否正常（无黄色感叹号/Code 43）。
+  - 若黑屏 → 长按电源键关机再开回 Win11，别重复同组合，并告诉我「Win7 独显直连 CSM关 黑屏」。
 
 本轮已完成（离线，无需你操作）：蓝牙设备键 LowerFilters=ibtusb（ControlSet001+002）、
 ibtusb.sys 放入 System32\drivers、ibtusb 服务 ImagePath 修正、补齐 USERTrust/Sectigo 证书链、

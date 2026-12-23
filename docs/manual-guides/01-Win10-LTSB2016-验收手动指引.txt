@@ -6,6 +6,9 @@
 本轮已完成（离线，无需你操作）：nvlddmkm ImagePath 改指 DriverStore 副本、
 NVCPL 解包到 C:\NVIDIA\ControlPanel、RunOnce 自动跑 .cmd 验收脚本。
 
+【目标配置（用户 18:02 明确）】独显直连(Discrete) + CSM 关（纯 UEFI），内屏+外屏都亮。
+  本 VHDX 已是 UEFI 启动、无 iGPU(=Discrete) → 本指引的验收就是在目标配置下进行。
+
 【1】重启进 Win10
   开始菜单 → 电源 → 重启。
   启动菜单里选 “Windows 10 LTSB 2016”（VHDX 条目，device=vhd=[D:]\2016ltsb.vhdx）。

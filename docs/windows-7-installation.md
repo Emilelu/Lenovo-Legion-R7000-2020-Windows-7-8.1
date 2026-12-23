@@ -65,3 +65,14 @@
 - H: 最近启动（12-22 22:47）为 Hybrid：`1002:1636`→`{4d36e968}\0000`（amdkmdag）、`10DE:1F99`→`{4d36e968}\0002`（nvlddmkm）都在；两设备的 Enum 键无 `Problem` 值。
 - System 里 nvlddmkm 只有 2 次安装记录（12-22 10:47 与 12:49 SCM 7045 + UserPnp 20003），**无 Kernel-PnP 219 / 无 nvlddmkm 失败事件** → Hybrid 下 nvlddmkm 正常加载。
 - Discrete 内屏黑那次的现场（eDP 输出/backlight/GOP）没有留在当前日志里 → 需在 Discrete + CSM 开、接外接屏进系统后重采（T3 步骤）。
+
+---
+
+## 2026-12-23 18:02 用户明确要求（最高优先级，修正此前“先 Hybrid”的临时指引）
+
+**最终目标 = 独显直连（Discrete）+ CSM 关（纯 UEFI）下，内屏 + 外屏 都亮；Win8.1 和 Win10 也一样。**
+- 用户原话：「win7是hybrid 开csm 内屏走核显才能亮 外屏也能走独显亮 我的需求是独显直连 且不开csm两个屏都能亮 win8.1和win10也要能这样」
+- 此前任何“先切 Hybrid / 或 Discrete+CSM 开”的指引只是临时定位手段，**不是验收标准**；已把 D:\ 四份指引改写为以该目标配置为准。
+- 对 Win8.1 E-W81-OPT 的验证：直接按 Discrete + CSM 关 试；若黑屏：长按电源回 Win11。
+- 对 Win7：CSM 关 走「UefiSeven Win7 no-CSM」菜单条目；看 Discrete 下双屏是否都亮、GTX 1650 是否正常。
+- 对 Win10：VHDX 本来就是 UEFI 启动（CSM 无关）+ Discrete，本就在目标配置。
