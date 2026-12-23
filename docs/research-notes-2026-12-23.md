@@ -39,3 +39,9 @@
 
 ### 其余
 - Win7 Discrete 内屏黑：仍未找到公开成功案例，只能本机取证（T3）。
+
+
+### 18:0x — 430.39 候选已下载核对：不含 1F99（不能直接当方案）
+
+- 已下载官方包（D:\Files\Workspace\LegacyOS\R7000-Legacy-Windows\Downloads\Drivers\430.39-desktop-win8-win7-64bit-international-whql.exe，517,156,320 B）与 430.39-notebook 同名包：**两个文件 SHA-256 完全相同**（NVIDIA 同包）。
+- 解出的 nvlai.inf（70,767 B）/ nv_dispi.inf（424,835 B）中 **无 1F99、无 1650 字样**；只有 NVIDIA_DEV.1F82 = "NVIDIA GeForce GTX 1650"（桌面版）。→ 虽然驱动页文案写「GTX 1650 notebook」，该包不含我们 10DE:1F99 的 hardware ID。**不登记为方案**（要试仍需自行 patch 3A43，与 475.14 同路）。

@@ -38,3 +38,9 @@
 - 对 Win8.1 E-W81-OPT 的验证：直接按 Discrete + CSM 关 试；若黑屏：长按电源回 Win11。
 - 对 Win7：CSM 关 走「UefiSeven Win7 no-CSM」菜单条目；看 Discrete 下双屏是否都亮、GTX 1650 是否正常。
 - 对 Win10：VHDX 本来就是 UEFI 启动（CSM 无关）+ Discrete，本就在目标配置。
+
+
+### 18:0x — 430.39 候选已下载核对：不含 1F99（不能直接当方案）
+
+- 已下载官方包（D:\Files\Workspace\LegacyOS\R7000-Legacy-Windows\Downloads\Drivers\430.39-desktop-win8-win7-64bit-international-whql.exe，517,156,320 B）与 430.39-notebook 同名包：**两个文件 SHA-256 完全相同**（NVIDIA 同包）。
+- 解出的 nvlai.inf（70,767 B）/ nv_dispi.inf（424,835 B）中 **无 1F99、无 1650 字样**；只有 NVIDIA_DEV.1F82 = "NVIDIA GeForce GTX 1650"（桌面版）。→ 虽然驱动页文案写「GTX 1650 notebook」，该包不含我们 10DE:1F99 的 hardware ID。**不登记为方案**（要试仍需自行 patch 3A43，与 475.14 同路）。
