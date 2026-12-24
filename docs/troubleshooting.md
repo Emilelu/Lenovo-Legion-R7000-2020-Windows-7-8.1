@@ -26,12 +26,17 @@
 - `sc query nvlddmkm`
 - `reg query "HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm" /v Start`
 
-### 网卡驱动损坏（2026-12-23，已修复文件，待重启）
-→ 根因（Confirmed）：`wdiwifi.sys` 缺失 + 旧 `ndis.sys` 无 WDI 导出 + KMDF 1.13 对 1.15 不匹配。修复：复制 `ndis.sys 10.0.9926.0`、`WdiWiFi.sys 10.0.19041.488`、KMDF 1.31 套件（Wdf01000/WdfLdr/WppRecorder/SleepStudyHelper）到 `G:\Windows\System32\drivers\`；新 ndis 缺 `NdisIMVBusDeviceUpdate` 导出 → `NdisImPlatform` Start 3→4。备份 `G:\WDI-Backup-20261223`、`G:\WDF-Backup-20261223`、`D:\Files\System\BIOS Rescue\G-SYSTEM-backup-20261223.bin`。验证：`netsh wlan show drivers`、设备管理器蓝牙名称。
+### 网卡驱动：12-24 已回滚 12-23 的 KMDF 1.31（2026-12-24）
+
+→ **Confirmed**：12-24 17:45 UEFI Windows Boot Manager 在 `\Windows\system32\drivers\Wdf01000.sys` 报 `0xc0430007`（STATUS_SECUREBOOT_FILE_REPLACED，手机照片）。12-23 15:32 的 KMDF 1.31.19041.1151 套件（Henan 签，UnknownError）不能用于 Win8.1。
+
+→ 19:54 已回滚到历史 WDI-win8 方案（Reports 12/13/22）：`Wdf01000.sys` 1.15.10240.19624（886,552 / 2e9e9ed1…，Valid Microsoft）、`WdfLdr.sys` 1.13.9600.16384（60,224 / 6493f0c8…）、`WppRecorder.sys` 6.3.9600.16384（23,392 / 3390dd32…），删 `SleepStudyHelper.sys`；保留 ndis 10.0.9926.0 / WdiWiFi 10.0.19041.488 / Netwtw10 22.150.0.3，NdisImPlatform Start=4。旧 1.31 四件在 `G:\KMDF-1.31-Henan-Backup-20261224\`。
 
 ### 蓝牙（Win7 / Win8.1）
-→ Win8.1：`Wdf01000` Event 1 `Driver Version 1.15 > Kmdf Lib 1.13` → 换 KMDF 1.31 套件。
-→ Win7：`ibtusb.inf` catalog 0x80096002 安装失败退回 bth.inf；手动设备键 `LowerFilters=ibtusb`、`Service=BTHUSB`、`ConfigFlags=0`，`ibtusb.sys` 放 `System32\drivers\`，并导入 USERTrust Root + Sectigo CA 证书链（见 windows-7-installation.md）。
+
+→ Win8.1：不要再用 KMDF 1.31 套件（已证伪）；Wdf01000 1.15 已恢复，ibtusb 待验。
+
+→ Win7：12-23 的 ibtusb / LowerFilters / USERTrust-Sectigo 证书链是盲试，已 12-24 20:1x 全部回退。无公开成熟方案（Intel 官方 Win7 最高 21.40.5 不含 8087:0029）→ 停止，设备保持通用 BTHUSB。
 
 ## Win10 LTSB 2016
 

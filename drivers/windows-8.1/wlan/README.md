@@ -13,7 +13,7 @@
 | 签名 | testsigning |
 | 需要 CSM | 不适用 |
 | 真实硬件实测 | 历史：曾工作（1.2Gbps 截图）；用户 2026-12-23 报告现在 8.1 网卡驱动坏了 |
-| 实测结果 | 根因 Confirmed（12-23）：`wdiwifi.sys` 缺失 + 旧 ndis 无 WDI 导出 + KMDF 1.13/1.15 不匹配；修复文件已落盘（ndis 10.0.9926.0、WdiWiFi 10.0.19041.488、KMDF 1.31 套件；NdisImPlatform Start=4），待重启验证 |
-| 已知问题 | 见 docs/windows-8.1-installation.md；RunOnce `verify-win81-netbt.ps1` 自动验收（含 GPU 快照 + iGPU present） |
+| 实测结果 | 历史：VHDX 部署时 Wi-Fi 可用。12-23 的 KMDF 1.31 套件已证伪（12-24 17:45 启动 Wdf01000.sys 0xc0430007）→ 19:54 回滚到 WDI-win8 方案：Wdf01000 1.15.10240.19624 / WdfLdr 1.13 / WppRecorder 6.3 / 删 SleepStudyHelper；ndis 10.0.9926.0 / WdiWiFi 10.0.19041.488 / Netwtw10 22.150.0.3 保留；待重启验证 |
+| 已知问题 | 见 docs/windows-8.1-installation.md 文末（12-24 回滚）；RunOnce verify-win81-netbt.ps1 自动验收（含 GPU 快照） |
 
 

@@ -62,7 +62,7 @@
 - `G:\Windows\System32\DriverStore\FileRepository` 468 个 `.sys` 对新 NDIS/WDF 的导入闭包扫描：0 处缺失（Confirmed）。
 - 对 `wdiwifi` / `Netwtw10` / `ibtusb` 的依赖（WDFLDR、WPPRECORDER、NDIS、NETIO、CNG `SystemPrng`、SLEEPSTUDYHELPER）逐一验证可解析（Confirmed）。
 
-### KMDF 1.31 套件（替换原 1.13）
+### KMDF 1.31 套件（替换原 1.13）— 2026-12-24 19:54 已回退，见文末（原记录作废）
 
 - `Wdf01000.sys` 830,024（1.31.19041.1151）、`WdfLdr.sys` 61,512（1.31.19041.1151）、`WppRecorder.sys` 46,152（10.0.19041.1）、`SleepStudyHelper.sys` 40,520（10.0.19041.1），均落盘 `G:\Windows\System32\drivers\`。
 - 备份：`G:\WDF-Backup-20261223\`（旧 Wdf01000 1.13 / WdfLdr）。
@@ -136,3 +136,12 @@
   - `G:\Windows\System32\DriverStore\FileRepository\nvlai.inf_amd64_02c58f39e8d25124\nvlddmkm.sys` → 同一原签文件（SYSTEM 任务复制；普通写权限不足）。
 - 佐证（Confirmed 19:0x）：G: nvlai DriverStore 目录 74 个文件与 475.14 原包比对 **72/72 哈希一致、0 差异、0 缺失**（排除 nvlai.inf/nvlai.pnf）；`NV_DISP.CAT` = 1,372,389 B / `98036486…` Valid NVIDIA（与 H: 同哈希）；`oem2.inf` CatalogFile=`NV_DISP.CAT`。G: System32 + DriverStore 共 86 个 nv*.dll/sys 扫描，12 个 UnknownError 全部是 `CN=NVIDIA Corporation-PE-Prod-Sha1` 的 NVAPI/UMD DLL，哈希与原包一致。
 - 待验证：重启 8.1（目标配置 Discrete + CSM 关；E-W81-OPT 已在盘）看 GTX 1650 是否还 Code 43、内/外屏是否亮。回滚 Riolin 版：把两个备份文件复制回原路径。
+
+---
+
+## 2026-12-24 19:54 — 回退错误的 KMDF 1.31 套件 → 历史 WDI-win8 方案（已落盘，待重启验证）
+
+- **Confirmed（12-24 17:45 手机照片）**：UEFI Windows Boot Manager 在 `\Windows\system32\drivers\Wdf01000.sys` 报 `0xc0430007`（STATUS_SECUREBOOT_FILE_REPLACED）。12-23 15:32 落盘的 KMDF 1.31.19041.1151 套件（Wdf01000 830,024 / 52665a4c…，CN=Henan Pushitong，UnknownError）不能用于 Win8.1 整套替换。该套件只适用于 Win7（见 windows-7-installation.md）。
+- **已回滚（19:54）**：`Wdf01000.sys` ← 886,552 B / `2e9e9ed1…`（1.15.10240.19624，Valid Microsoft）；`WdfLdr.sys` ← 60,224 B / `6493f0c8…`（1.13.9600.16384，Valid）；`WppRecorder.sys` ← 23,392 B / `3390dd32…`（6.3.9600.16384，Valid）；删除 `SleepStudyHelper.sys`。保留 WDI-win8 的 `ndis.sys` 1,128,000 / `9cd2be47…`（10.0.9926.0）、`wdiwifi.sys` 955,968 / `5c6b9c18…`（10.0.19041.488）、`Netwtw10.sys` 4,946,512 / `fe62be3e…`（22.150.0.3）；`NdisImPlatform` Start=4 保留。旧 1.31 四件归档 `G:\KMDF-1.31-Henan-Backup-20261224\`（Wdf01000 830,024 / 52665a4c…；WdfLdr 61,512 / 7c9e23a3…；WppRecorder 46,152 / a930e5dc…；SleepStudyHelper 40,520 / bcac20a8…）；来源备份 `G:\WDF-Backup-20261223\`。
+- **静态验证（Confirmed）**：对 G: ntoskrnl 2,449 导出，Wdf01000 1.15（199 ntoskrnl + 2 WDFLDR）、WdfLdr 1.13、WppRecorder 6.3、ndis 10.0.9926.0、wdiwifi 10.0.19041.488、Netwtw10 22.150.0.3 全 0 缺失；G: 无驱动导入 SLEEPSTUDYHELPER。此即历史 VHDX 部署（Reports 12/13/22）的 WDI-win8 方案：只替换 ndis / Wdf01000 / WdiWiFi 三件，WdfLdr 1.13 / WppRecorder 6.3 用 Win8.1 原配。
+- **状态**：回滚落盘 Confirmed；能否进桌面 Unverified，待按 Discrete + CSM 关 重启验证。12-23 的 E-W81-OPT 与 19:0x 的 nvlddmkm 原签恢复未动。

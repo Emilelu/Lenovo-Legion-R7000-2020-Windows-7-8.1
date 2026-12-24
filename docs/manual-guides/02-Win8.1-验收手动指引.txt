@@ -8,10 +8,12 @@
     能看到桌面 → 看设备管理器 GTX 1650 是否正常（无 Code 43）、外接显示器是否枚举。
     若黑屏 → 长按电源键关机再开回 Win11，别重复同组合，并告诉我「8.1 独显直连 CSM关 黑屏」。
   - 网卡/蓝牙验收也在此配置下做，只要能进桌面即可。
+  - 【12-24 19:54 更正】12-23 的 KMDF 1.31 套件已回滚：Wdf01000 1.15 / WdfLdr 1.13 / WppRecorder 6.3，删 SleepStudyHelper；ndis 10.0.9926.0 / WdiWiFi 10.0.19041.488 / Netwtw10 22.150.0.3 保留。
   - 改完 BIOS 保存退出，再在启动菜单选 Windows 8.1（G:）。
 
-本轮已完成（离线，无需你操作）：复制 ndis.sys 10.0.9926.0 / WdiWiFi.sys / KMDF 1.31 套件到
-System32\drivers，禁用 NdisImPlatform，写入 RunOnce 自动验收脚本。
+本轮已完成（离线，无需你操作）：回滚 12-23 的 KMDF 1.31 套件，恢复历史 WDI-win8 方案：
+Wdf01000 1.15.10240.19624 + WdfLdr 1.13 + WppRecorder 6.3 + ndis 10.0.9926.0 + WdiWiFi 10.0.19041.488；
+已删 SleepStudyHelper，NdisImPlatform Start=4，RunOnce 自动验收脚本已就位。
 
 【1】重启进 Win8.1（用上面的可启动 BIOS 组合）
   启动菜单里选 Windows 8.1（G:）。
@@ -30,7 +32,7 @@ System32\drivers，禁用 NdisImPlatform，写入 RunOnce 自动验收脚本。
   ■ 也可直接用记事本打开 C:\Users\Administrator\verify-win81.txt。
 
 【4】肉眼验收（逐项打勾）
-  [ ] 设备管理器 → 蓝牙 → 应为 “Intel(R) Wireless Bluetooth(R)”（不是 Generic Bluetooth Adapter / 未知设备），无黄色感叹号
+  [ ] 设备管理器 → 蓝牙 → 12-23 蓝牙实验已回退，保持原状即可（不再修，不判失败）
   [ ] 设备管理器 → 网络适配器 → “Intel(R) Wi-Fi 6 AX200 160MHz” 无黄色感叹号
   [ ] 右下角网络图标能看到 Wi-Fi 列表，能连 2.4G / 5G
   [ ] 命令提示符运行 netsh wlan show drivers → “无线电类型”含 802.11ax
@@ -58,3 +60,10 @@ System32\drivers，禁用 NdisImPlatform，写入 RunOnce 自动验收脚本。
   发现 G: 的 nvlddmkm.sys 是 CN=Riolin Limited 重签版（setupapi 12-22 两次 VerifyTrustFailed 0x800b0109），
   已换回 NVIDIA 原签版（37,177,912 B，SHA-256 0d26db0c…；drivers + DriverStore 两处），旧版备份在 G:\NVIDIA-Backup-20261223\。
   Riolin 版与原版 PE 逐节完全一致（仅重签、无代码补丁）。这次重启顺带验证 Code 43 是否变化。
+
+【12-24 19:54 更正 · Win8.1 已回滚 KMDF 1.31】
+  12-24 17:45 的 UEFI 报错：\Windows\system32\drivers\Wdf01000.sys 0xc0430007（手机照片，Confirmed）。
+  原因：12-23 15:32 把 Win7 的 KMDF 1.31.19041.1151 套件铺到 G:，winload 拒绝 Henan 过期签名。
+  已回滚：Wdf01000 1.15.10240.19624 (886,552)、WdfLdr 1.13 (60,224)、WppRecorder 6.3 (23,392)、删 SleepStudyHelper；
+  保留 ndis 10.0.9926.0 / WdiWiFi 10.0.19041.488 / Netwtw10 22.150.0.3 / NdisImPlatform Start=4。
+  旧 1.31 四件在 G:\KMDF-1.31-Henan-Backup-20261224\。E-W81-OPT 不变。

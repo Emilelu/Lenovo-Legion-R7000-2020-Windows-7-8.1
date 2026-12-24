@@ -63,8 +63,8 @@ Lenovo Legion R7000 2020（平台 82B6，Ryzen 7 4800H + GTX 1650 Laptop）在 *
 
 ## 一句话状态
 
-- **Windows 7**：Vega 7 Fix4 已实测（完整硬件加速）；Hybrid 下双显卡可工作并可扩展外屏；**Discrete 下内屏黑、外屏亮**；0xA5/0x7B 已解；no-CSM 用 Win7 ESP（I:）上的魔改 bootmgfw.efi（不是 UefiSeven；归档 `boot/efi/win7-esp/`）。**2026-12-23 追加（待重启验证）：Wi-Fi 63/全频段双 ControlSet；蓝牙 `LowerFilters=ibtusb` + 证书链；E-W7-DESK 桌面节 nv_dispi 包已备好（`H:\NVIDIA-475.14-desktop` + RunOnce）**。
-- **Windows 8.1**：**GTX 1650 报 Code 43 / 外接显示器不枚举**（P0 未解）；Vega 7 是否有真正可用的 Win8.1 驱动待确认（文档与实盘有矛盾）；**网卡/蓝牙已修复文件（wdiwifi.sys 补回 + KMDF 1.31 整套 + 新 ndis 缺导出 → 禁用 NdisImPlatform），待重启验证**；**E-W81-OPT 已落盘（按 Win7 Optimus 安装态补 nvpciflt 服务/桥 UpperFilters/class、删 EnableMsHybrid、InfSection→Section019）**，验收脚本已加 GPU 快照。
+- **Windows 7**：Vega 7 Fix4 已实测（完整硬件加速）；Hybrid 下双显卡可工作并可扩展外屏；**Discrete 下内屏黑、外屏亮**；0xA5/0x7B 已解；no-CSM 用 Win7 ESP（I:）上的魔改 bootmgfw.efi（不是 UefiSeven；归档 `boot/efi/win7-esp/`）。**2026-12-24 更正：12-23 的蓝牙 `LowerFilters=ibtusb`/证书链实验已全部回退；Wi-Fi `WirelessMode=63` + 52 频段掩码保留；H: 的 KMDF/WDI 1.31 栈是 12-22 原配（USN 证实 12-23 未动，勿换微软 1.11）；E-W7-DESK RunOnce 自动安装已撤（包在 `H:\NVIDIA-475.14-desktop`）。**
+- **Windows 8.1**：**GTX 1650 报 Code 43 / 外接显示器不枚举**（P0 未解）；Vega 7 是否有真正可用的 Win8.1 驱动待确认（文档与实盘有矛盾）；**网卡：12-23 的 KMDF 1.31 套件已证伪（12-24 17:45 UEFI 启动 Wdf01000.sys 0xc0430007），19:54 已回滚到历史 WDI-win8 方案（Wdf01000 1.15 + WdfLdr 1.13 + WppRecorder 6.3 + ndis 10.0.9926.0 + WdiWiFi 10.0.19041.488，NdisImPlatform Start=4），待重启验证**；**E-W81-OPT 已落盘（按 Win7 Optimus 安装态补 nvpciflt 服务/桥 UpperFilters/class、删 EnableMsHybrid、InfSection→Section019）**，验收脚本已加 GPU 快照。
 - **Windows 10 LTSB 2016**：已有 NVIDIA 556.12 回移植（1507–1709）文档与测试签名/Code 52 方案；包在 `G:\NVIDIA_556.12_Backport_Win10_1507-1709`，Code52 修复在 `G:\Code52-Fix`。实盘已装 oem40/nvlti 32.0.15.5612 + test-signed nvlddmkm + 证书 + testsigning，**NVCPL 已解包到 `C:\NVIDIA\ControlPanel`（快捷方式 `nvcplui.exe`）**；VHDX 无 PowerShell → RunOnce 改用 `cmd /c "C:\NVIDIA\verify-win10-gpu.cmd"`；`Services\nvlddmkm\ImagePath` 已改指 DriverStore 副本；公开先例（MDL：1507/1607 LTSB + 556.12 成功，需 Legacy/CSM）。13:39 启动（3085 表明签名强制已放宽）后 NvAPI 仍 -6、图形配置键仍挂在 Basic Display → **重启后采集 nvlddmkm 状态**。
 
 ## 引用与规则

@@ -7,9 +7,9 @@
   - 看两点：内屏 / 外屏 是否都亮；设备管理器 GTX 1650 是否正常（无黄色感叹号/Code 43）。
   - 若黑屏 → 长按电源键关机再开回 Win11，别重复同组合，并告诉我「Win7 独显直连 CSM关 黑屏」。
 
-本轮已完成（离线，无需你操作）：蓝牙设备键 LowerFilters=ibtusb（ControlSet001+002）、
-ibtusb.sys 放入 System32\drivers、ibtusb 服务 ImagePath 修正、补齐 USERTrust/Sectigo 证书链、
-Wi-Fi WirelessMode=63 + 52 频段掩码、写入 RunOnce 自动验收。
+本轮已完成（离线，无需你操作）：已回退 12-23 蓝牙实验（LowerFilters/证书链/ibtusb.sys）；
+保留 Wi-Fi WirelessMode=63 + 52 频段掩码；写入 RunOnce 自动验收。
+Win7 的 KMDF/WDI 1.31 栈（12-22 原配）未动。
 
 【1】重启进 Win7
   开始菜单 → 电源 → 重启。
@@ -29,11 +29,11 @@ Wi-Fi WirelessMode=63 + 52 频段掩码、写入 RunOnce 自动验收。
   ■ 也可用记事本打开 C:\Users\Administrator\verify-win7.txt。
 
 【4】肉眼验收（逐项打勾）
-  [ ] 设备管理器 → 蓝牙 → 应为 “Intel(R) Wireless Bluetooth(R)”（不再是 Generic Bluetooth Adapter），无黄色感叹号
+  [ ] 设备管理器 → 蓝牙 → 保持通用 BTHUSB 即可（12-23 实验已回退，不再修）
   [ ] 设备管理器 → 网络适配器 → “Intel(R) Wi-Fi 6 AX200” 无黄色感叹号
   [ ] 右下角网络图标能看到 Wi-Fi；能连 5GHz 的 SSID（试一次）
   [ ] 命令提示符运行 netsh wlan show drivers → “无线电类型”含 802.11ax
-  [ ] 蓝牙能开关（任务栏托盘的蓝牙图标出现）
+  [ ] （不检查蓝牙）
 
 【5】若未通过，回传时写清
   - 蓝牙设备名 + 错误代码（属性 → 设备状态）
@@ -45,7 +45,7 @@ Wi-Fi WirelessMode=63 + 52 频段掩码、写入 RunOnce 自动验收。
 
 
 
-【18:05 新增 · Win7 实验 E-W7-DESK】
-  已备好桌面版 nv_dispi 475.14（dartraiden 改 1F99.3A43 → Section186，无 Optimus 节）在 H:\NVIDIA-475.14-desktop；
-  H: RunOnce 已加 NVIDIA475DesktopInstall → 下次登录自动静默安装（-s -clean -noreboot）。
-  目的：Discrete（无 iGPU）下让 dGPU 以普通桌面显卡方式点内屏。装完按目标配置（Discrete + CSM 关）看双屏。
+【12-24 20:20 更正 · 12-23 蓝牙实验已回退；E-W7-DESK 暂停】
+  - 12-23 蓝牙 LowerFilters=ibtusb / 证书链 / ibtusb.sys 副本 已全部回退。Win7 蓝牙无公开成熟方案，停止；设备保持通用 BTHUSB（未解决，不判验收）。
+  - Wi-Fi WirelessMode=63 + 52 频段掩码 保留。H: 的 KMDF/WDI 1.31 栈是 12-22 原配（USN 证实 12-23 未改），不要动。
+  - E-W7-DESK 的 RunOnce NVIDIA475DesktopInstall 已撤销（不会自动安装），包仍在 H:\NVIDIA-475.14-desktop，暂缓。

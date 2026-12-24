@@ -61,9 +61,9 @@
 - **Discrete 内屏黑**（外屏正常）— 见研究任务 3。
 - no-CSM 的“两个魔改 EFI”（I:，811,520 B / 11.1.7601.27515 / NotSigned）来源与改点未确认（已归档 `boot/efi/win7-esp/`）。
 
-**外设（12-23 修复已落盘，待重启验证）**
-- AX200 Wi-Fi：Canonkong 24.20.2.1（Netwtw10）+ KMDF-NDIS-WDI；原 WLAN 11000→11010→11001→8002 / ReasonCode 163851（0x2800B）。12-23 改 `WirelessMode=63`、`ChannelMaskBand52/52J=0xFFFFFFFF`（ControlSet001+002，已回读确认）。待重启看 `netsh wlan show drivers` 与连接。
-- 蓝牙：Intel BT 22.120.0.3（ibtusb.inf，oem28，USB\VID_8087&PID_0029）；原退回 bth.inf 的 BTHUSB（Event 17 failed）。12-23 根因 Confirmed（setupapi 22:30 ibtusb.inf catalog 0x80096002）→ 设备键 `ConfigFlags=0`、`Service=BTHUSB`、`LowerFilters=['ibtusb']`（ControlSet001+002）、`ibtusb.sys`（1,085,008 B）从 System32\unknown 复制到 drivers、`ibtusb` 服务 ImagePath 修正、导入 USERTrust Root + Sectigo CA/TSA 证书链（thumbprint 2B8F1B57… / 94C95DA1… / 02D65B95…）；318 个 .sys 导入 0 缺。备份 `D:\Files\System\BIOS Rescue\H-SYSTEM-backup-before-btfix.bin`。待重启验证。RunOnce `VerifyWiFiBT` → `C:\Users\Administrator\verify-win7.txt`。
+**外设（2026-12-24 20:1x 更正）**
+- AX200 Wi-Fi（可用原配）：Canonkong 24.20.2.1（Netwtw10）+ KMDF-NDIS-WDI，是 12-22 10:48 已落盘的原始工作栈（USN 12-23 无 WDF/WDI 写入 → 12-23 没动它）；保留 `WirelessMode=63`、`ChannelMaskBand52/52J=0xFFFFFFFF`（ControlSet001+002）。WLAN 旧症 8002 / ReasonCode 163851（0x2800B）；待按目标配置重启复验。
+- 蓝牙（未解决，停止盲试）：Intel BT 22.120.0.3（ibtusb.inf，oem28）12-22 catalog 0x80096002 失败退回 bth.inf；12-23 的 `LowerFilters=ibtusb`/证书链/驱动副本 **已于 12-24 20:1x 全部回退**。公开无 8087:0029 的 Win7 成熟方案（Intel 官方 Win7 最高 21.40.5 不含该 ID）→ 不再改。设备保持通用 BTHUSB。
 
 ### 4.2 Windows 8.1 x64（G:，6.3.9600.22221）
 
@@ -82,7 +82,7 @@
 - 显示类键：`{4d36e968...}\0000` = oem2.inf / NVIDIA GeForce GTX 1650 / 30.0.14.7514；`\0001` = oem10.inf / AMD Radeon(TM) Graphics / 27.20.20911.1001。
 - **与交接文档冲突**：文档说 Win8.1 无 AMD 驱动 / NVIDIA 仅改 nv_dispi.inf；实盘是 c7372507 与 nvlai 都在。处理见 `01-conflicts-and-gaps.md`。
 - **用户报告（2026-12-23）**：8.1 现在网卡驱动是坏的。
-  - 实盘诊断（12-23）：设备 Service=`Netwtw10`、Netwtw10.sys 存在；但 **`G:\Windows\System32\drivers\wdiwifi.sys` 缺失**（服务 wdiwifi 存在）→ 根因 Confirmed：`wdiwifi.sys` 缺失 + 旧 ndis 无 WDI 导出 + KMDF 1.13/1.15 不匹配。已落盘修复：ndis.sys 10.0.9926.0、WdiWiFi.sys 10.0.19041.488、KMDF 1.31 套件（Wdf01000 830,024 / WdfLdr 61,512 / WppRecorder 46,152 / SleepStudyHelper 40,520），NdisImPlatform Start 3→4；备份 `G:\WDI-Backup-20261223`、`G:\WDF-Backup-20261223`、`D:\Files\System\BIOS Rescue\G-SYSTEM-backup-20261223.bin`。待重启验证。详见 `windows-8.1-installation.md`。
+  - 12-24 更正（Confirmed）：12-23 15:32 的 KMDF 1.31 套件导致 12-24 17:45 UEFI 启动报 `\Windows\system32\drivers\Wdf01000.sys` 0xc0430007（STATUS_SECUREBOOT_FILE_REPLACED，手机照片）；12-24 19:54 已回滚到历史 WDI-win8 方案：Wdf01000 1.15.10240.19624 (886,552 / 2e9e9ed1…)、WdfLdr 1.13.9600.16384 (60,224 / 6493f0c8…)、WppRecorder 6.3.9600.16384 (23,392 / 3390dd32…)，删 SleepStudyHelper；保留 ndis 10.0.9926.0 / WdiWiFi 10.0.19041.488 / Netwtw10 22.150.0.3 / NdisImPlatform Start=4。归档 `G:\KMDF-1.31-Henan-Backup-20261224\`。待重启验证。详见 `windows-8.1-installation.md`。
 
 ### 4.3 Windows 10 LTSB 2016（1607，`D:\2016ltsb.vhdx`）
 
@@ -122,7 +122,13 @@
 2. Win8.1 Vega 7 是否有真可用驱动（文档与实盘矛盾，P1）。
 3. Win7 Discrete 内屏黑（P1）→ E-W7-DESK 已备好待重启验证。
 4. Win7 no-CSM 魔改 EFI 来源与可复现性（P2）→ 已归档 `boot/efi/win7-esp/`；非 UefiSeven；反汇编待做。
-5. Win8.1 网卡驱动损坏（用户 12-23 报告，P1/P2）→ 已定位 Confirmed 并落盘修复（wdiwifi/ndis/KMDF 1.31/NdisImPlatform），待重启验证。
+5. Win8.1 网卡驱动损坏（用户 12-23 报告，P1/P2）→ 12-23 KMDF 1.31 错误已回滚；历史 WDI-win8 方案已落盘（Wdf01000 1.15/WdfLdr 1.13/WppRecorder 6.3/ndis 10.0.9926.0/wdiwifi），待重启验证。
 6. Win10 LTSB 2016 556.12 回移植在 R7000 上的验证（P1 新增线）→ ImagePath→DriverStore + cmd 验收已落盘待重启。
-7. Win7 Wi-Fi/蓝牙修复（WirelessMode 63 / 52 频段、ibtusb LowerFilters + 证书链）待重启验证。
+7. Win7 Wi-Fi（原配 KMDF/WDI 1.31 栈 + WirelessMode 63/52 频段）待重启验证；蓝牙盲试已回退，无公开成熟方案，停止。
 8. Win10 无 PowerShell（已改 cmd 验收）；MDL 先例用 Legacy/CSM → UEFI vs CSM 变量待评估（Plan B 537.58 DCH 仅改 INF）。
+
+### 2026-12-24 更正（最新）
+
+- Win8.1：12-23 的 KMDF 1.31 套件已证伪并回滚到历史 WDI-win8（Wdf01000 1.15 / WdfLdr 1.13 / WppRecorder 6.3 / ndis 10.0.9926.0 / WdiWiFi 10.0.19041.488）。
+- Win7：12-23 蓝牙实验已回退，Wi-Fi 原配 WDF/WDI 1.31 栈未动；WirelessMode 63/52 保留。
+- 详见 `windows-8.1-installation.md` / `windows-7-installation.md` 文末与 `test-results/*/2026-12-24.md`。

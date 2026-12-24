@@ -30,6 +30,8 @@
 
 ## 2026-12-23 15:xx 追加修复（已落盘，待重启验证）
 
+> **2026-12-24 20:1x 更正：本节 12-23 的蓝牙 `LowerFilters=ibtusb`/证书链内容已全部回退；Wi-Fi registry 值保留，WDF/WDI 原配未动。见文末。**
+
 ### Wi-Fi
 
 - `ControlSet001/002\Control\Class\{4d36e972-...}\0003`：`WirelessMode=63`、`ChannelMaskBand52=0xFFFFFFFF`、`ChannelMaskBand52J=0xFFFFFFFF` 已写入并回读确认。
@@ -103,3 +105,13 @@
 - 与本地包一致：`Downloads\Prepared\NVIDIA-475.14-Expanded-Display\nvlddmkm.sys`、`NVIDIA-475.14-Win7-expanded\Display.Driver\nvlddmkm.sys`、以及 `Win81-Drivers\01-GPU-NVIDIA-475.14\Extracted\Display.Driver\nvlddmkm.sy_` 展开结果（同哈希）→ 即 475.14 notebook `nvlai` 原包驱动。
 - `H:\Windows\System32\drivers\nvpciflt.sys` = 42,536 B，SHA-256 `76f8a08d…`，30.0.14.7514，Valid NVIDIA。
 - 对照：dartraiden 475.14（E-W7-DESK 包，`H:\NVIDIA-475.14-desktop\Display.Driver\nvlddmkm.sy_`）展开为 37,177,760 B / `520de39b…`，UnknownError / CN=Atheros Communications Inc. → 装完会替换当前文件（预期）。
+
+---
+
+## 2026-12-24 20:1x — 12-23 蓝牙盲试回退 + 事实更正（已执行）
+
+- **已回退（SYSTEM 任务，备份 `D:\Files\System\BIOS Rescue\H-SYSTEM-backup-20261224-before-btrevert.bin` / `H-SOFTWARE-backup-20261224-before-btrevert.bin`）**：设备键 `Enum\USB\VID_8087&PID_0029\6&296dcd8d&0&3`（ControlSet001/002）删 `LowerFilters`、`ConfigFlags=1`、`Service=BTHUSB`；`Services\ibtusb` ImagePath 回 `system32\unknown\ibtusb.sys`；删 `H:\Windows\System32\drivers\ibtusb.sys` 副本（12-23 15:44 创建，1,085,008 B / `603638db…`）；删 SOFTWARE 证书 `Root\2B8F1B57…`、`CA\94C95DA1…`、`CA\02D65B95…`。撤 H: SOFTWARE RunOnce `NVIDIA475DesktopInstall`（E-W7-DESK 暂停，包仍 `H:\NVIDIA-475.14-desktop`）；只读 `VerifyWiFiBT` 保留。
+- **保留**：`WirelessMode=63`、`ChannelMaskBand52/52J=0xFFFFFFFF`（ControlSet001+002）。
+- **事实更正（Confirmed，USN journal）**：H: 的 Wdf01000/WdfLdr/WppRecorder/SleepStudyHelper/WdiWiFi/ndis 最后写入 12-22 10:48–10:49，Netwtw10 12-22 10:49，**12-23 无 WDF/WDI/NDIS/Netwtw 写入**；ntbtlog 12-22 16:58 已显示加载 → 是 12-22 的 Win7 Wi-Fi 原配（Canonkong WDI 回移植），不是 12-23 新增的破坏源，**未动，也不得换 WinSxS 的微软 1.11/1.9（会断 Wi-Fi）**。12-23 只改了 `WirelessMode` 与蓝牙实验。
+- **Win7 蓝牙**：公开无 8087:0029 的 Win7 成熟方案（Intel 官方 Win7 最高 21.40.5 不含该 ID）→ 停止盲试，设备保持通用 BTHUSB（未解决）。
+- **状态**：回退落盘 Confirmed；重启验证 Unverified。

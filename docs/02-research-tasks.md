@@ -62,19 +62,20 @@
 4. 设计回退：.bak 复制回即可恢复 Win11 启动链。
 5. ACPI：保留 acpi.sys 24056 备份/恢复；0x7B：核对 NVMe 驱动与 CDD。
 
-## T5（P1）— 外设：AX200 Wi-Fi / 蓝牙（Win7 + Win8.1 当前网卡损坏）
+## T5（P1）— 外设：AX200 Wi-Fi / 蓝牙（Win7 + Win8.1）
 
-**Win7 已知（历史会话）**：Canonkong 24.20.2.1（Netwtw10）+ KMDF-NDIS-WDI；WLAN 日志 8002 / ReasonCode 163851（0x2800B）。之后改了 WirelessMode=63、ChannelMaskBand52/52J=0xFFFFFFFF（待验证）。蓝牙：BTHUSB Event 17；已注入 Intel BT 22.120.0.3（ibtusb.inf，oem28），待验证。
+**2026-12-24 20:1x 更正：以下为当前状态。**
 
-**Win8.1 网卡（12-23 已定位并落盘修复，待重启）**：根因 Confirmed —— `wdiwifi.sys` 缺失 + 旧 `ndis.sys` 无 WDI 导出 + KMDF 1.13 对 1.15 不匹配（Netwtw10 0xC000026C/0x27、ibtusb 0x25）。修复：`ndis.sys` 10.0.9926.0、`WdiWiFi.sys` 10.0.19041.488、KMDF 1.31 套件（Wdf01000/WdfLdr/WppRecorder/SleepStudyHelper）→ `G:\Windows\System32\drivers\`；新 ndis 缺 `NdisIMVBusDeviceUpdate` → `NdisImPlatform` Start 3→4；312 个驱动 + DriverStore 468 个 .sys 导入扫描 0 缺。备份 `G:\WDI-Backup-20261223`、`G:\WDF-Backup-20261223`、`G-SYSTEM-backup-20261223.bin`。
+**Win7 Wi-Fi（原配可用栈，勿替换）**：Canonkong 24.20.2.1（Netwtw10）+ KMDF-NDIS-WDI 1.31.19041.1151 套件（Wdf01000/WdfLdr/WppRecorder/SleepStudyHelper/ndis/WdiWiFi）。USN 证实这些文件是 12-22 10:48–49 写入、12-23 未改；ntbtlog 12-22 16:58 已加载 → 是 12-22 原配。原 WLAN 8002 / ReasonCode 163851（0x2800B）；保留 `WirelessMode=63`、`ChannelMaskBand52/52J=0xFFFFFFFF`（双 ControlSet）。**不要换 WinSxS 的微软 1.11/1.9（会断 Wi-Fi）**。
+**Win7 蓝牙（未解决，停止）**：12-23 的 `LowerFilters=ibtusb`/证书链/驱动副本是盲试，12-24 20:1x 已全回退。Intel 官方 Win7 最高 21.40.5 不含 8087:0029 → 无成熟公开方案，不再改；设备保持通用 BTHUSB。
 
-**Win7 外设（12-23 已落盘修复，待重启）**：Wi-Fi `WirelessMode=63`、52 频段掩码 `0xFFFFFFFF`（ControlSet001+002）；蓝牙根因 Confirmed（ibtusb.inf catalog 0x80096002 → 退回 bth.inf）→ 设备键 `ConfigFlags=0`/`Service=BTHUSB`/`LowerFilters=['ibtusb']`（双 ControlSet）、`ibtusb.sys` 复制到 drivers、服务 ImagePath 修正、USERTrust/Sectigo 证书链；备份 `H-SYSTEM-backup-before-btfix.bin`。
+**Win8.1 网卡（12-24 19:54 已回滚到历史 WDI-win8，待重启）**：12-23 15:32 的 KMDF 1.31 套件已证伪（12-24 17:45 启动 `\Windows\system32\drivers\Wdf01000.sys` 0xc0430007）。回滚：Wdf01000 1.15.10240.19624（886,552 / 2e9e9ed1…）、WdfLdr 1.13.9600.16384（60,224 / 6493f0c8…）、WppRecorder 6.3.9600.16384（23,392 / 3390dd32…），删 SleepStudyHelper；保留 ndis 10.0.9926.0、WdiWiFi 10.0.19041.488、Netwtw10 22.150.0.3，NdisImPlatform Start=4。归档 `G:\KMDF-1.31-Henan-Backup-20261224\`。历史 VHDX 方案只换 ndis/Wdf01000/WdiWiFi 三件。
+**Win8.1 蓝牙**：不追（KMDF 1.15 已随 Wdf01000 1.15 回来，ibtusb 待验；不要再用 1.31）。
 
 **步骤**
-1. 先 Win8.1：确认是 Wi-Fi 还是有线（Realtek）坏；设备状态/Code；DriverStore 版本。
-2. Win7 Wi-Fi：用正式 WLAN profile（`netsh wlan add profile`）而不是“不使用配置文件”；路由器 WPA2-PSK(AES) only。
-3. Win7 蓝牙：确认 PnP 是否绑 ibtusb；若仍失败则 Win7 无 Intel 蓝牙方案。
-4. 每次只改一个参数，记录。
+1. 先重启 Win8.1（Discrete+CSM关）确认回到桌面，看 `verify-win81.txt` 的 wdf 版本（应为 1.15/1.13/6.3）与 Wi-Fi。
+2. Win7 重启看 `verify-win7.txt`（WirelessMode 63、无 LowerFilters）。
+3. Win7 蓝牙不再尝试；若需可用外设，改用 USB 蓝牙 dongle 或 Intel 8265 等官方支持 Win7 的卡。
 
 ## T6：Win10 LTSB 2016（1607）— NVIDIA 556.12 回移植验证（新线）
 

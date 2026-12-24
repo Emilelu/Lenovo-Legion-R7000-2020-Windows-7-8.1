@@ -6,6 +6,9 @@
 本轮已完成（离线，无需你操作）：nvlddmkm ImagePath 改指 DriverStore 副本、
 NVCPL 解包到 C:\NVIDIA\ControlPanel、RunOnce 自动跑 .cmd 验收脚本。
 
+【12-24 09:43 实测结果】556.12 仍未接管显示（仍 Microsoft Basic Display Adapter）。
+下一步可试 Plan B：C:\NVIDIA\537.58-1607\setup.exe（537.58 DCH 回退包已就位，未安装）。
+
 【目标配置（用户 18:02 明确）】独显直连(Discrete) + CSM 关（纯 UEFI），内屏+外屏都亮。
   本 VHDX 已是 UEFI 启动、无 iGPU(=Discrete) → 本指引的验收就是在目标配置下进行。
 
