@@ -58,6 +58,7 @@ Lenovo Legion R7000 2020（平台 82B6，Ryzen 7 4800H + GTX 1650 Laptop）在 *
 - [test-results/](test-results/) — 实测记录
 - [scripts/](scripts/) — 采集硬件 ID / 驱动 / 日志的脚本；[scripts/verify-after-reboot/](scripts/verify-after-reboot/) — 三套系统重启后验收脚本（Win10 GPU / Win8.1 网卡蓝牙 / Win7 蓝牙 Wi-Fi）
 - [docs/manual-guides/](docs/manual-guides/) — 三套系统重启验收的手动操作指引（与 `D:\` 根目录的 4 份 txt 相同）
+- [docs/cleanup-2026-12-27.md](docs/cleanup-2026-12-27.md) — C:/D: 过程产物清理记录（12-27）
 - [references/](references/) — 上游项目与论坛讨论
 - [boot/efi/win7-esp/](boot/efi/win7-esp/) — Win7 ESP（I:）魔改 EFI 与 I:/S: BCD 枚举存档（CSM 关启动链，不是 UefiSeven）
 
