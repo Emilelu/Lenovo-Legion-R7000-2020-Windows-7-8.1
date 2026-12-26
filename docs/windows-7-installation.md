@@ -115,3 +115,8 @@
 - **事实更正（Confirmed，USN journal）**：H: 的 Wdf01000/WdfLdr/WppRecorder/SleepStudyHelper/WdiWiFi/ndis 最后写入 12-22 10:48–10:49，Netwtw10 12-22 10:49，**12-23 无 WDF/WDI/NDIS/Netwtw 写入**；ntbtlog 12-22 16:58 已显示加载 → 是 12-22 的 Win7 Wi-Fi 原配（Canonkong WDI 回移植），不是 12-23 新增的破坏源，**未动，也不得换 WinSxS 的微软 1.11/1.9（会断 Wi-Fi）**。12-23 只改了 `WirelessMode` 与蓝牙实验。
 - **Win7 蓝牙**：公开无 8087:0029 的 Win7 成熟方案（Intel 官方 Win7 最高 21.40.5 不含该 ID）→ 停止盲试，设备保持通用 BTHUSB（未解决）。
 - **状态**：回退落盘 Confirmed；重启验证 Unverified。
+
+## 2026-12-26 — 启动恢复确认
+
+- 用户 12-27 告知「win7 能进了」；System.evtx 12-26 17:04–17:08 有正常登录/关机活动 → 12-24 回退后的 Win7 可启动（Confirmed）。
+- 其余问题依旧（用户 12-27）。

@@ -145,3 +145,10 @@
 - **已回滚（19:54）**：`Wdf01000.sys` ← 886,552 B / `2e9e9ed1…`（1.15.10240.19624，Valid Microsoft）；`WdfLdr.sys` ← 60,224 B / `6493f0c8…`（1.13.9600.16384，Valid）；`WppRecorder.sys` ← 23,392 B / `3390dd32…`（6.3.9600.16384，Valid）；删除 `SleepStudyHelper.sys`。保留 WDI-win8 的 `ndis.sys` 1,128,000 / `9cd2be47…`（10.0.9926.0）、`wdiwifi.sys` 955,968 / `5c6b9c18…`（10.0.19041.488）、`Netwtw10.sys` 4,946,512 / `fe62be3e…`（22.150.0.3）；`NdisImPlatform` Start=4 保留。旧 1.31 四件归档 `G:\KMDF-1.31-Henan-Backup-20261224\`（Wdf01000 830,024 / 52665a4c…；WdfLdr 61,512 / 7c9e23a3…；WppRecorder 46,152 / a930e5dc…；SleepStudyHelper 40,520 / bcac20a8…）；来源备份 `G:\WDF-Backup-20261223\`。
 - **静态验证（Confirmed）**：对 G: ntoskrnl 2,449 导出，Wdf01000 1.15（199 ntoskrnl + 2 WDFLDR）、WdfLdr 1.13、WppRecorder 6.3、ndis 10.0.9926.0、wdiwifi 10.0.19041.488、Netwtw10 22.150.0.3 全 0 缺失；G: 无驱动导入 SLEEPSTUDYHELPER。此即历史 VHDX 部署（Reports 12/13/22）的 WDI-win8 方案：只替换 ndis / Wdf01000 / WdiWiFi 三件，WdfLdr 1.13 / WppRecorder 6.3 用 Win8.1 原配。
 - **状态**：回滚落盘 Confirmed；能否进桌面 Unverified，待按 Discrete + CSM 关 重启验证。12-23 的 E-W81-OPT 与 19:0x 的 nvlddmkm 原签恢复未动。
+
+## 2026-12-25 05:55 — 回滚后首次启动验收（verify-win81.txt，Confirmed）
+
+- 启动成功（verify-win81.txt 05:55:08 生成）；驱动版本：Wdf01000 1.15.10240.19624 / WdfLdr 1.13.9600.16384 / WppRecorder 6.3.9600.16384 / ndis 10.0.9926.0 / wdiwifi 10.0.19041.488 / Netwtw10 22.150.0.3 / SleepStudyHelper MISSING。
+- Wi-Fi：Intel(R) Wi-Fi 6 AX200 160MHz status=OK err=0；wdiwifi Running、Netwtw10 Running、Netwtw10 7010 miniport init 成功 → 驱动层恢复（Confirmed）。
+- 蓝牙：英特尔(R) 无线 Bluetooth(R) status=Error err=10（未解）。
+- GPU：NVIDIA GeForce GTX 1650 status=Error err=43；class0000 InfSection=Section019、nvlddmkm 服务 Stopped、nvpciflt Running、screens=1 640x480、iGPU present=False → E-W81-OPT 无效（Confirmed）。

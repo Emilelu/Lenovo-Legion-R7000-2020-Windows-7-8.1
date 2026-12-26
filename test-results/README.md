@@ -8,3 +8,5 @@
 - [windows-7/2026-12-24.md](windows-7/2026-12-24.md)
 - [windows-8.1/2026-12-24.md](windows-8.1/2026-12-24.md)
 - [windows-10-ltsb-2016/2026-12-24.md](windows-10-ltsb-2016/2026-12-24.md)
+- [windows-8.1/2026-12-25.md](windows-8.1/2026-12-25.md)
+- [windows-7/2026-12-26.md](windows-7/2026-12-26.md)

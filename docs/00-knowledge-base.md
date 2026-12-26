@@ -132,3 +132,9 @@
 - Win8.1：12-23 的 KMDF 1.31 套件已证伪并回滚到历史 WDI-win8（Wdf01000 1.15 / WdfLdr 1.13 / WppRecorder 6.3 / ndis 10.0.9926.0 / WdiWiFi 10.0.19041.488）。
 - Win7：12-23 蓝牙实验已回退，Wi-Fi 原配 WDF/WDI 1.31 栈未动；WirelessMode 63/52 保留。
 - 详见 `windows-8.1-installation.md` / `windows-7-installation.md` 文末与 `test-results/*/2026-12-24.md`。
+
+### 2026-12-27 收口评估（最新）
+
+- 12-25 05:55 `verify-win81.txt`：Win8.1 回滚后能进桌面，Wi-Fi 设备 status=OK（wdiwifi/Netwtw10 Running、7010 成功）；GTX 1650 仍 Code 43（E-W81-OPT 无效）、蓝牙 err=10。
+- 12-26：用户确认 Win7 能进系统；其余问题依旧。
+- 公开无同型可复现方案 → 建议战略性放弃，不再盲试。见 `docs/strategic-stop-2026-12-27.md`。
