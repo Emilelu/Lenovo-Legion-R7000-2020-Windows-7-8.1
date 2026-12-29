@@ -1,6 +1,6 @@
-# Lenovo Legion R7000 2020 — Windows 7 / 8.1 / 10 LTSB 2016 Compatibility Database
+# Lenovo Legion R7000 2020 — Windows Compatibility & Tweak Records
 
-Lenovo Legion R7000 2020（平台 82B6，Ryzen 7 4800H + GTX 1650 Laptop）在 **Windows 7 SP1 x64、Windows 8.1 x64、Windows 10 LTSB 2016（1607）** 下的安装、显示路由、驱动兼容性、启动链和实验记录。
+Lenovo Legion R7000 2020（平台 82B6，Ryzen 7 4800H + GTX 1650 Laptop）在 **Windows 7 SP1 x64、Windows 8.1 x64、Windows 10 LTSB 2016（1607）、Windows 11** 下的安装、显示路由、驱动兼容性、启动链，以及蓝牙 / AirPods 双系统与音频（Equalizer APO）实验记录。
 
 > 状态标记（全仓库通用）：**Confirmed** = 本机真实硬件实测确认；**Probable** = 有外部证据/部分验证；**Unverified** = 只有理论推测或他人未复现的说法。不要把 Unverified 写成实测结论。
 >
@@ -44,6 +44,7 @@ Lenovo Legion R7000 2020（平台 82B6，Ryzen 7 4800H + GTX 1650 Laptop）在 *
 - [docs/windows-7-installation.md](docs/windows-7-installation.md)
 - [docs/windows-8.1-installation.md](docs/windows-8.1-installation.md)
 - [docs/windows-10-ltsb-2016-nvidia-55612-backport.md](docs/windows-10-ltsb-2016-nvidia-55612-backport.md)
+- [docs/windows-11/bluetooth-airpods-dualboot.md](docs/windows-11/bluetooth-airpods-dualboot.md) — Windows 11 蓝牙地址（0xFC31）、AirPods 双系统、BtAudioUtil 与 Equalizer APO 共存
 - [docs/acpi-compatibility.md](docs/acpi-compatibility.md)
 - [docs/nvme-storage.md](docs/nvme-storage.md)
 - [docs/troubleshooting.md](docs/troubleshooting.md)
@@ -56,7 +57,7 @@ Lenovo Legion R7000 2020（平台 82B6，Ryzen 7 4800H + GTX 1650 Laptop）在 *
 - [docs/sources/nvidia-556.12-backport-session-summary.md](docs/sources/nvidia-556.12-backport-session-summary.md)
 - [drivers/](drivers/) — 按 OS / 设备的驱动索引（每条含版本、来源、修改、实测状态）
 - [test-results/](test-results/) — 实测记录
-- [scripts/](scripts/) — 采集硬件 ID / 驱动 / 日志的脚本；[scripts/verify-after-reboot/](scripts/verify-after-reboot/) — 三套系统重启后验收脚本（Win10 GPU / Win8.1 网卡蓝牙 / Win7 蓝牙 Wi-Fi）
+- [scripts/](scripts/) — 采集硬件 ID / 驱动 / 日志的脚本；[scripts/verify-after-reboot/](scripts/verify-after-reboot/) — 三套系统重启后验收脚本（Win10 GPU / Win8.1 网卡蓝牙 / Win7 蓝牙 Wi-Fi）；[scripts/bluetooth/](scripts/bluetooth/) — 蓝牙地址 / 开机恢复 / Equalizer APO 恢复脚本与任务注册
 - [docs/manual-guides/](docs/manual-guides/) — 三套系统重启验收的手动操作指引（与 `D:\` 根目录的 4 份 txt 相同）
 - [docs/cleanup-2026-12-27.md](docs/cleanup-2026-12-27.md) — C:/D: 过程产物清理记录（12-27）
 - [references/](references/) — 上游项目与论坛讨论
@@ -67,6 +68,8 @@ Lenovo Legion R7000 2020（平台 82B6，Ryzen 7 4800H + GTX 1650 Laptop）在 *
 - **Windows 7**：Vega 7 Fix4 已实测（完整硬件加速）；Hybrid 下双显卡可工作并可扩展外屏；**Discrete 下内屏黑、外屏亮**；0xA5/0x7B 已解；no-CSM 用 Win7 ESP（I:）上的魔改 bootmgfw.efi（不是 UefiSeven；归档 `boot/efi/win7-esp/`）。**2026-12-24 更正：12-23 的蓝牙 `LowerFilters=ibtusb`/证书链实验已全部回退；Wi-Fi `WirelessMode=63` + 52 频段掩码保留；H: 的 KMDF/WDI 1.31 栈是 12-22 原配（USN 证实 12-23 未动，勿换微软 1.11）；E-W7-DESK RunOnce 自动安装已撤（包在 `H:\NVIDIA-475.14-desktop`）。** **12-26 用户确认 Win7 已可进入系统。**
 - **Windows 8.1**：**GTX 1650 报 Code 43 / 外接显示器不枚举**（P0 未解）；Vega 7 是否有真正可用的 Win8.1 驱动待确认（文档与实盘有矛盾）；**网卡：12-23 的 KMDF 1.31 套件已证伪（12-24 17:45 UEFI 启动 Wdf01000.sys 0xc0430007），19:54 已回滚到历史 WDI-win8 方案（Wdf01000 1.15 + WdfLdr 1.13 + WppRecorder 6.3 + ndis 10.0.9926.0 + WdiWiFi 10.0.19041.488，NdisImPlatform Start=4），待重启验证**；**E-W81-OPT 已落盘（按 Win7 Optimus 安装态补 nvpciflt 服务/桥 UpperFilters/class、删 EnableMsHybrid、InfSection→Section019）**，验收脚本已加 GPU 快照。12-25 05:55 verify：启动已恢复、Wi-Fi 设备 status=OK；**GTX 1650 仍 Code 43（E-W81-OPT 无效）、蓝牙 err=10**。
 - **Windows 10 LTSB 2016**：已有 NVIDIA 556.12 回移植（1507–1709）文档与测试签名/Code 52 方案；包在 `G:\NVIDIA_556.12_Backport_Win10_1507-1709`，Code52 修复在 `G:\Code52-Fix`。实盘已装 oem40/nvlti 32.0.15.5612 + test-signed nvlddmkm + 证书 + testsigning，**NVCPL 已解包到 `C:\NVIDIA\ControlPanel`（快捷方式 `nvcplui.exe`）**；VHDX 无 PowerShell → RunOnce 改用 `cmd /c "C:\NVIDIA\verify-win10-gpu.cmd"`；`Services\nvlddmkm\ImagePath` 已改指 DriverStore 副本；公开先例（MDL：1507/1607 LTSB + 556.12 成功，需 Legacy/CSM）。13:39 启动（3085 表明签名强制已放宽）后 NvAPI 仍 -6、图形配置键仍挂在 Basic Display → **12-24 09:43 复测仍 Basic Display（未解）**。
+
+- **Windows 11**：蓝牙地址用 Intel 0xFC31 改为 `BA:9A:2A:55:E6:7C`（非持久，开机任务 `BT-Address-Restore-AtBoot` 重发）；AirPods 双系统共用配对；BtAudioUtil 调 AAC 码率 / 切 codec 会重建 A2DP 节点，Equalizer APO 由 `EqualizerAPO-AirPods-AutoRestore` 自动重绑。详见 `docs/windows-11/bluetooth-airpods-dualboot.md`。
 
 ## 引用与规则
 
