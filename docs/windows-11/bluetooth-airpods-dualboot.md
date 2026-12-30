@@ -141,7 +141,33 @@ XPath：
 - 任务：`Get-ScheduledTaskInfo -TaskName EqualizerAPO-AirPods-AutoRestore`。
 - APO 是否加载：`(Get-Process audiodg).Modules | Where-Object ModuleName -match Equalizer`。
 
-## 7. 注意
+## 7. 锁屏后 AirPods「断连」：MagicPods 的锁屏暂停（Confirmed）
+
+症状：`Win+L` 锁屏后 AirPods 立即「断开」，听感上音乐停掉，解锁后要等它自己回来或手动重连。
+
+原因不是蓝牙链路，而是 **MagicPods**（Store 版 `715AleksandrMaslov.MagicPods`，`MagicPodsService` 常驻）的 **Auto pause**：官方 changelog 写的是 “Auto-pause when headphones disconnected, **or the screen is locked**”，即锁屏会触发暂停播放。它同时也是 `BtAudioUtil.exe`（Bluetooth Audio Utility）的宿主，见第 3 节。
+
+**判定方法（2026-12-31 实测，锁屏 100 s，1.5 s 采样）：**
+
+| 采样点 | 锁屏前 | 锁屏 100 s 期间 | 含义 |
+|---|---|---|---|
+| `BTHENUM\{0000110B-...}\8&293008AE&0&40DA5C64C633_C00000000` 的 `CSConfigFlags` | `0` | 全程 `0` | A2DP 子设备一直「已连接」 |
+| `BTHENUM\DEV_40DA5C64C633\...` 的 `CSConfigFlags` | `0` | 全程 `0` | 蓝牙设备本身没掉 |
+| AirPods 渲染端点 `DeviceState` | `1`（ACTIVE） | 全程 `1` | 端点没变成 NOTPRESENT |
+| `audiodg` 进程 / 累计 CPU | pid 6276，约 41 ms/s | pid 不变，158 656 ms → 163 281 ms（约 47 ms/s） | 锁屏期间声音仍在渲染 |
+
+锁屏窗口内 `Microsoft-Windows-Kernel-PnP/Configuration` 与 System 日志的 Bth / Bluetooth 事件均为 **0 条**。结论：**链路从未断开，断的是播放。**
+
+**处理：** MagicPods → 设置 → 关闭 **Auto pause**。关闭后锁屏 100 s 音乐继续播放、端点保持 ACTIVE（已实测）。
+
+**边界与排除项：**
+
+- 关掉 Auto pause 后，「耳机真的关机 / 走远时自动暂停」也一并失效（作者尚未把两个行为拆开，见 [issue #462](https://github.com/steam3d/MagicPods-Windows/issues/462)）。
+- 不要因为这个症状去改 USB 选择性暂停或蓝牙网卡的「允许计算机关闭此设备」：本机 `MSPower_DeviceEnable` 本就是 False，USB 选择性暂停虽为启用但锁屏期间链路并未断开，两者都不是本次原因。
+- 本机 `powercfg /a` 显示 S1 / S2 / S3 / 现代待机均不可用，不存在「睡过去把蓝牙睡了」的路径。
+- 以后真怀疑掉线时，先看两个 `CSConfigFlags`：`1` = 设备真的不在；再看端点 `DeviceState=4` = 端点被移除；两者都正常但没声音，问题在应用层（MagicPods / 播放器 / 默认设备切换）。
+
+## 8. 注意
 
 - 改地址会作废所有已配对设备；只在你接受重新配对时做。
 - 如果换 AirPods 或换蓝牙设备，改 `-DeviceAddress`（或脚本里的默认值）。

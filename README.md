@@ -44,7 +44,7 @@ Lenovo Legion R7000 2020（平台 82B6，Ryzen 7 4800H + GTX 1650 Laptop）在 *
 - [docs/windows-7-installation.md](docs/windows-7-installation.md)
 - [docs/windows-8.1-installation.md](docs/windows-8.1-installation.md)
 - [docs/windows-10-ltsb-2016-nvidia-55612-backport.md](docs/windows-10-ltsb-2016-nvidia-55612-backport.md)
-- [docs/windows-11/bluetooth-airpods-dualboot.md](docs/windows-11/bluetooth-airpods-dualboot.md) — Windows 11 蓝牙地址（0xFC31）、AirPods 双系统、BtAudioUtil 与 Equalizer APO 共存
+- [docs/windows-11/bluetooth-airpods-dualboot.md](docs/windows-11/bluetooth-airpods-dualboot.md) — Windows 11 蓝牙地址（0xFC31）、AirPods 双系统、BtAudioUtil 与 Equalizer APO 共存、锁屏「断连」实为 MagicPods 自动暂停
 - [docs/acpi-compatibility.md](docs/acpi-compatibility.md)
 - [docs/nvme-storage.md](docs/nvme-storage.md)
 - [docs/troubleshooting.md](docs/troubleshooting.md)
